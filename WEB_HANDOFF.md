@@ -1,6 +1,6 @@
 # HamroSpace Web Handoff
 
-_Last updated: Phase 3 (public pages, SEO, performance) complete on branch `feature/web-backend-parity`._
+_Last updated: landing/auth redesign and follow-up fixes in progress on branch `feature/web-backend-parity`._
 
 ## Repository setup
 - The original folder had no Git repository. Baseline initialized locally on `master` as commit `0e73f90` (current code unchanged).
@@ -47,6 +47,11 @@ _Last updated: Phase 3 (public pages, SEO, performance) complete on branch `feat
 - Search page adds OpenGraph metadata; doc pages add canonical URLs.
 - Sitemap listing fetch uses a short timeout so a down API does not stall the build.
 - Verified: `npm run typecheck`, `npm run lint`, `npm test`, and build with API unreachable pass.
+
+## Redesign + follow-up fixes
+- Landing, login/register/forgot/reset/verify shell, shared fields and buttons restyled to match the admin app (split-screen auth, icon inputs, admin card/field tokens). Committed as `70f6c60`.
+- Listing images: the API's seed data stores an absolute Unsplash URL in `objectKey`, so the storage prefix produced a malformed `publicUrl` (`http://127.0.0.1:9000/local-bucket/https://...`). The mapper now recovers the absolute URL from `objectKey` / embedded `publicUrl`, and the image fallback got a clearer placeholder.
+- Listing detail: the move-in date picker is hidden until the user presses Reserve; it opens in a bottom sheet on phones and a centered panel on desktop. Price and Reserve stay visible, and the reserve flow/date validation is unchanged.
 
 ## Next phases (awaiting approval each)
 4. Host listing CRUD, backend-driven specs/amenities, drafts, idempotency, photo upload.

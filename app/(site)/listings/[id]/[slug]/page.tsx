@@ -11,7 +11,7 @@ import { AmenityIcon } from '@/components/listing/AmenityIcon';
 import { ReviewList } from '@/components/listing/ReviewList';
 import { SaveButton } from '@/components/listing/SaveButton';
 import { Avatar, Notice, Stars, Tag } from '@/components/ui/bits';
-import { PRICING_UNIT, PURPOSE_LABEL, formatDate, formatRs, truncate } from '@/lib/format';
+import { PURPOSE_LABEL, formatDate, formatRs, truncate } from '@/lib/format';
 
 export const revalidate = 300;
 
@@ -220,15 +220,6 @@ export default async function ListingPage({ params }: P) {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
-          <p className="leading-tight">
-            <span className="tnum text-lg font-extrabold text-ink">{formatRs(l.rent)}</span>
-            <span className="block text-xs text-muted">{PRICING_UNIT[l.pricingType]}</span>
-          </p>
-          <a href="#booking" className="inline-flex min-h-[48px] items-center rounded-btn bg-brand px-7 font-bold text-white hover:bg-brand-hover">Reserve</a>
-        </div>
-      </div>
     </div>
   );
 }
