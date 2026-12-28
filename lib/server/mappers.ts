@@ -10,6 +10,23 @@ export function resolveImage(url?: string | null): string | null {
   return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
+/**
+ * Seed images store an absolute URL in `objectKey`, so the storage prefix turns
+ * `publicUrl` into `<storage-origin>/<bucket>/https://...`. Prefer the absolute
+ * object key, and recover the embedded URL from that malformed value.
+ */
+function resolveStoredImage(objectKey?: string | null, publicUrl?: string | null): string | null {
+  const key = objectKey?.trim();
+  if (key && /^https?:\/\//i.test(key)) return key;
+  const pub = publicUrl?.trim();
+  if (pub) {
+    const embedded = pub.slice(1).match(/https?:\/\/\S+/i);
+    if (embedded) return embedded[0];
+    return resolveImage(pub);
+  }
+  return resolveImage(key);
+}
+
 /** Summary to safe card. Drops `address` entirely and uses the area label. */
 export function toCard(s: RawListingSummary, distanceKm?: number): PublicCard {
   return {
@@ -38,7 +55,7 @@ export function toPublicListing(d: RawListingDetail): PublicListing {
   const card = toCard(d);
   const images = [...(d.images ?? [])]
     .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
-    .map((i) => ({ url: resolveImage(i.publicUrl) ?? '', alt: i.altText || d.title }))
+    .map((i) => ({ url: resolveStoredImage(i.objectKey, i.publicUrl) ?? '', alt: i.altText || d.title }))
     .filter((i) => i.url);
   if (!images.length && card.coverImageUrl) images.push({ url: card.coverImageUrl, alt: d.title });
 
