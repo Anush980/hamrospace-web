@@ -1,21 +1,9 @@
 import { ApiError } from '../errors';
+import { parseJsonBody, unwrapEnvelope } from '../api/envelope';
 import { buildQuery } from '../query';
 
 async function parse<T>(res: Response): Promise<T> {
-  let json: any = null;
-  const text = await res.text();
-  if (text) {
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = null;
-    }
-  }
-  if (!res.ok || (json && typeof json === 'object' && json.success === false)) {
-    throw new ApiError(res.status, json?.message || 'Something went wrong. Please try again.', json?.code, Array.isArray(json?.errors) ? json.errors : []);
-  }
-  if (json && typeof json === 'object' && 'success' in json) return json.data as T;
-  return json as T;
+  return unwrapEnvelope<T>(parseJsonBody(await res.text()), res.status, res.ok);
 }
 
 async function send(url: string, init: RequestInit) {

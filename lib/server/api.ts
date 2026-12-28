@@ -1,6 +1,7 @@
 import 'server-only';
 import { API_BASE } from './config';
 import { ApiError } from '../errors';
+import { parseJsonBody, unwrapEnvelope } from '../api/envelope';
 import { buildQuery } from '../query';
 
 export interface RawResult {
@@ -40,30 +41,12 @@ export async function apiRequest(path: string, o: Options = {}): Promise<RawResu
     throw new ApiError(0, 'No connection. Check your internet and try again.', 'NETWORK');
   }
   const text = await res.text();
-  let json: unknown = null;
-  if (text) {
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = null;
-    }
-  }
-  return { status: res.status, ok: res.ok, json };
+  return { status: res.status, ok: res.ok, json: parseJsonBody(text) };
 }
 
 /** Envelope handling: `{success, data}` is unwrapped; a bare object is returned as is. */
 export function unwrap<T>(r: RawResult): T {
-  const j = r.json;
-  if (!r.ok || (j && typeof j === 'object' && j.success === false)) {
-    throw new ApiError(
-      r.status || 500,
-      (j && j.message) || 'Something went wrong. Please try again.',
-      j?.code,
-      Array.isArray(j?.errors) ? j.errors : [],
-    );
-  }
-  if (j && typeof j === 'object' && 'success' in j) return j.data as T;
-  return j as T;
+  return unwrapEnvelope<T>(r.json, r.status, r.ok);
 }
 
 export async function apiGet<T>(path: string, query?: Record<string, unknown>, revalidate: number | false = 300): Promise<T> {
