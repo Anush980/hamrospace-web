@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Bath, Bed, BedDouble, ChevronRight, Lock, MapPin, Ruler, Users } from 'lucide-react';
-import { getListing, getReviews } from '@/lib/server/listings';
+import { getListing, getReviews, searchListings } from '@/lib/server/listings';
 import { SITE_URL } from '@/lib/server/config';
 import { Gallery } from '@/components/listing/Gallery';
 import { BookingCard } from '@/components/listing/BookingCard';
@@ -10,8 +10,10 @@ import { ApproxMapLazy } from '@/components/listing/ApproxMapLazy';
 import { AmenityIcon } from '@/components/listing/AmenityIcon';
 import { ReviewList } from '@/components/listing/ReviewList';
 import { SaveButton } from '@/components/listing/SaveButton';
+import { ListingCard } from '@/components/listing/ListingCard';
 import { Avatar, Notice, Stars, Tag } from '@/components/ui/bits';
 import { PURPOSE_LABEL, formatDate, formatRs, truncate } from '@/lib/format';
+import type { PublicCard } from '@/lib/types';
 
 export const revalidate = 300;
 
@@ -57,6 +59,24 @@ export default async function ListingPage({ params }: P) {
   const head = desc.length > 420 ? desc.slice(0, 420).replace(/\s+\S*$/, '') : desc;
   const tail = desc.length > 420 ? desc.slice(head.length) : '';
   const am = l.amenities;
+
+  const sameType = await searchListings(
+    { page: 1, type: l.listingTypeId, purpose: l.purpose },
+    12,
+  ).then((r) => r.items).catch(() => [] as PublicCard[]);
+  let recommended = sameType.filter((x) => x.id !== l.id).slice(0, 4);
+  if (recommended.length < 4) {
+    const samePurpose = await searchListings({ page: 1, purpose: l.purpose }, 12)
+      .then((r) => r.items)
+      .catch(() => [] as PublicCard[]);
+    const seen = new Set([l.id, ...recommended.map((x) => x.id)]);
+    for (const item of samePurpose) {
+      if (recommended.length >= 4) break;
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      recommended.push(item);
+    }
+  }
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -235,6 +255,25 @@ export default async function ListingPage({ params }: P) {
           <BookingCard id={l.id} rent={l.rent} deposit={l.deposit} pricingType={l.pricingType} available={l.available} maxGuests={l.maxGuests} availableFrom={l.availableFrom} />
         </aside>
       </div>
+
+      {recommended.length > 0 && (
+        <section className="mt-16 border-t border-line pt-10" aria-labelledby="recommended-h">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 id="recommended-h" className="text-2xl font-extrabold tracking-tight">You may also like</h2>
+              <p className="mt-1 text-[15px] text-muted">Other places available on HamroSpace.</p>
+            </div>
+            <Link href={l.purpose ? `/search?purpose=${l.purpose}` : '/search'} className="min-h-[44px] content-center text-sm font-bold text-accent hover:underline">
+              See more
+            </Link>
+          </div>
+          <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4">
+            {recommended.map((item) => (
+              <li key={item.id}><ListingCard listing={item} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
