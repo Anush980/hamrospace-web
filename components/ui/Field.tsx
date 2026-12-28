@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useId, useState, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -7,10 +7,11 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
   hint?: string;
+  icon?: ReactNode;
 }
 
 export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextField(
-  { label, error, hint, className, type = 'text', id, ...rest },
+  { label, error, hint, icon, className, type = 'text', id, ...rest },
   ref,
 ) {
   const auto = useId();
@@ -24,6 +25,11 @@ export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextF
         {label}
       </label>
       <div className="relative">
+        {icon && (
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden>
+            {icon}
+          </span>
+        )}
         <input
           ref={ref}
           id={fid}
@@ -31,9 +37,10 @@ export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextF
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'min-h-[48px] w-full rounded-control border bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted',
-            'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25',
+            'min-h-[48px] w-full rounded-xl border bg-surface px-3.5 text-sm text-ink placeholder:text-muted transition',
+            'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20',
             error ? 'border-danger' : 'border-edge',
+            icon ? 'pl-10' : undefined,
             isPassword && 'pr-12',
           )}
           {...rest}
@@ -80,8 +87,8 @@ export function TextArea({ label, error, hint, className, id, ...rest }: AreaPro
         id={fid}
         aria-invalid={error ? true : undefined}
         className={cn(
-          'min-h-[96px] w-full rounded-control border bg-surface px-3.5 py-3 text-[15px] text-ink placeholder:text-muted',
-          'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25',
+          'min-h-[96px] w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted transition',
+          'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20',
           error ? 'border-danger' : 'border-edge',
         )}
         {...rest}
@@ -109,7 +116,7 @@ export function Select({ label, className, children, ...rest }: React.SelectHTML
       </label>
       <select
         id={id}
-        className="min-h-[48px] w-full rounded-control border border-edge bg-surface px-3 text-[15px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+        className="min-h-[48px] w-full rounded-xl border border-edge bg-surface px-3.5 text-sm text-ink transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
         {...rest}
       >
         {children}

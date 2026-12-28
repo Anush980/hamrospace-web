@@ -1,15 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BadgeCheck, Building, Building2, EyeOff, Home, MessageSquareText, Store, Wallet, BedDouble, Tag as TagIcon } from 'lucide-react';
+import {
+  BadgeCheck, Building, Building2, EyeOff, Home, MessageSquareText, Store, Wallet, BedDouble, Tag as TagIcon, Users,
+} from 'lucide-react';
 import { getListingTypes, searchListings } from '@/lib/server/listings';
-import { STORE_LINKS, SITE_URL } from '@/lib/server/config';
+import { SITE_URL } from '@/lib/server/config';
 import { HeroSearch } from '@/components/search/HeroSearch';
-import { PlacesRail } from '@/components/search/PlacesRail';
-import { HeroMap } from '@/components/layout/HeroMap';
+import { ListingCard } from '@/components/listing/ListingCard';
 import { FaqList } from '@/components/layout/FaqList';
-import { StoreButtons } from '@/components/layout/StoreButtons';
-import { LogoMark } from '@/components/layout/Logo';
-import { ButtonLink } from '@/components/ui/Button';
 import { FAQ, HOW_STEPS } from '@/lib/content';
 import type { PublicCard } from '@/lib/types';
 
@@ -35,6 +33,7 @@ const TYPE_ICONS: Record<string, typeof Home> = {
   house: Home,
   shop: Store,
   store: Store,
+  users: Users,
 };
 
 function typeIcon(icon?: string) {
@@ -53,7 +52,6 @@ export default async function HomePage() {
     searchListings({ page: 1 }, 10).then((r) => r.items).catch(() => [] as PublicCard[]),
     getListingTypes(),
   ]);
-  const initial = featured;
 
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'Organization', name: 'HamroSpace', url: SITE_URL, logo: `${SITE_URL}/favicon.svg` },
@@ -67,44 +65,77 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
-      <section className="container-page grid items-center gap-10 pb-6 pt-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-16">
-        <div>
-          <h1 className="text-[40px] font-extrabold leading-[48px] tracking-[-0.8px] sm:text-5xl sm:leading-[56px] lg:text-[56px] lg:leading-[64px]">
+      <section className="container-page pb-4 pt-10 lg:pt-16">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand-softink">
+            Rent homes. Shop local.
+          </p>
+          <h1 className="mt-5 text-[38px] font-extrabold leading-[46px] tracking-[-0.8px] sm:text-5xl sm:leading-[58px] lg:text-[56px] lg:leading-[64px]">
             Find your space, close to home
           </h1>
-          <p className="mt-4 max-w-md text-lg leading-8">Rooms, flats and houses near you, from hosts you can trust.</p>
-          <div className="mt-8 max-w-xl"><HeroSearch listingTypes={listingTypes} /></div>
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-8">
+            Rooms, flats and houses near you, from hosts you can trust.
+          </p>
+          <div className="mx-auto mt-8 max-w-2xl text-left">
+            <HeroSearch listingTypes={listingTypes} />
+          </div>
         </div>
-        <HeroMap />
       </section>
 
-      <section className="container-page mt-14" aria-labelledby="types-h">
-        <h2 id="types-h" className="sr-only">Browse by property type</h2>
-        {listingTypes.length > 0 && (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      {listingTypes.length > 0 && (
+        <section className="container-page mt-14" aria-labelledby="types-h">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="types-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">Browse by property type</h2>
+          </div>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {listingTypes.map((t) => {
               const Icon = typeIcon(t.icon);
               return (
                 <li key={t.id}>
-                  <Link href={`/search?type=${t.id}`} className="flex min-h-[88px] flex-col items-start justify-between rounded-card border border-line bg-surface p-4 hover:border-accent hover:bg-brand-soft">
-                    <Icon className="h-6 w-6 text-accent" aria-hidden />
-                    <span className="font-bold text-ink">{t.name}</span>
+                  <Link
+                    href={`/search?type=${t.id}`}
+                    className="flex min-h-[104px] flex-col items-start justify-between rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-brand/40 hover:bg-brand-soft"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-softink">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="mt-3 text-sm font-bold text-ink">{t.name}</span>
                   </Link>
                 </li>
               );
             })}
           </ul>
+        </section>
+      )}
+
+      <section className="container-page mt-16" aria-labelledby="featured-h">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 id="featured-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">Featured places</h2>
+            <p className="mt-1 text-[15px] text-muted">Places you can request to book today.</p>
+          </div>
+          <Link href="/search" className="min-h-[44px] content-center text-sm font-bold text-accent hover:underline">See all</Link>
+        </div>
+        {featured.length > 0 ? (
+          <ul className="mt-8 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {featured.slice(0, 8).map((l, i) => (
+              <li key={l.id}><ListingCard listing={l} priority={i < 4} /></li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-8 text-center shadow-card">
+            <p className="text-[15px]">New places are added regularly.</p>
+            <Link href="/search" className="mt-3 inline-flex min-h-[44px] items-center text-sm font-bold text-accent hover:underline">Go to search</Link>
+          </div>
         )}
       </section>
 
-      <PlacesRail initial={initial} />
-
       <section className="container-page mt-24" aria-labelledby="how-h">
-        <h2 id="how-h" className="text-[28px] font-extrabold tracking-tight">How it works</h2>
-        <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 id="how-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">How it works</h2>
+        <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {HOW_STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-base font-extrabold text-white">{i + 1}</span>
+            <li key={s.title} className="rounded-2xl border border-line bg-surface p-6 shadow-card">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-base font-extrabold text-brand-softink">{i + 1}</span>
               <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
               <p className="mt-1.5 text-[15px] leading-relaxed">{s.text}</p>
             </li>
@@ -112,53 +143,43 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      <section className="mt-24 bg-subtle py-16" aria-labelledby="trust-h">
-        <div className="container-page">
-          <h2 id="trust-h" className="text-[28px] font-extrabold tracking-tight">Why people choose HamroSpace</h2>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST.map(({ icon: Icon, title, text }) => (
-              <li key={title}>
-                <Icon className="h-7 w-7 text-accent" aria-hidden />
-                <h3 className="mt-3 text-lg font-bold">{title}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed">{text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="container-page mt-16" aria-labelledby="trust-h">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="rounded-2xl border border-line bg-surface p-6 shadow-card">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-softink">
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+              <h3 className="mt-3 text-base font-bold">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed">{text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="container-page mt-24" aria-labelledby="host-h">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-card border border-line p-8 sm:flex-row sm:items-center sm:p-10">
-          <div>
-            <h2 id="host-h" className="text-[28px] font-extrabold tracking-tight">Have a place to rent?</h2>
-            <p className="mt-2 text-lg">List it on HamroSpace. You decide who stays.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/for-hosts" size="lg">List your place</ButtonLink>
-            <ButtonLink href="/how-it-works" variant="secondary" size="lg">Learn more</ButtonLink>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-page mt-24" aria-labelledby="app-h">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <h2 id="app-h" className="text-[28px] font-extrabold tracking-tight">Take HamroSpace with you</h2>
-            <p className="mt-3 max-w-md text-lg">Search nearby, send requests and follow your booking from your phone.</p>
-            <StoreButtons links={STORE_LINKS} className="mt-6" />
-            <Link href="/download" className="mt-4 inline-flex min-h-[44px] items-center text-sm font-bold text-accent hover:underline">More about the app</Link>
-          </div>
-          <div className="mx-auto w-[240px] rounded-[36px] border-[6px] border-ink bg-brand p-6 pb-10 pt-14 text-center text-white shadow-pop" aria-hidden>
-            <LogoMark className="mx-auto h-20 w-auto" />
-            <p className="mt-6 text-2xl font-extrabold">HamroSpace</p>
-            <p className="mt-1 text-sm font-semibold opacity-90">Rent homes. Shop local.</p>
-            <div className="mx-auto mt-20 h-1 w-24 overflow-hidden rounded-full bg-white/30"><div className="h-full w-1/2 bg-white" /></div>
+        <div className="relative overflow-hidden rounded-2xl bg-brand px-8 py-10 text-white sm:px-12 sm:py-12">
+          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" aria-hidden />
+          <div className="absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-black/10" aria-hidden />
+          <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+            <div>
+              <h2 id="host-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">Have a place to rent?</h2>
+              <p className="mt-2 max-w-lg text-base text-white/85">List it on HamroSpace. You decide who stays.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/for-hosts" className="inline-flex min-h-[52px] items-center justify-center rounded-btn bg-white px-7 text-base font-bold text-brand transition hover:bg-white/90">
+                List your place
+              </Link>
+              <Link href="/how-it-works" className="inline-flex min-h-[52px] items-center justify-center rounded-btn border border-white/40 px-7 text-base font-bold text-white transition hover:bg-white/10">
+                Learn how it works
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="container-page mt-24 max-w-3xl" aria-labelledby="faq-h">
-        <h2 id="faq-h" className="text-[28px] font-extrabold tracking-tight">Common questions</h2>
+        <h2 id="faq-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">Common questions</h2>
         <div className="mt-6"><FaqList items={FAQ.slice(0, 6)} /></div>
         <Link href="/help" className="mt-4 inline-flex min-h-[44px] items-center text-sm font-bold text-accent hover:underline">See all questions</Link>
       </section>

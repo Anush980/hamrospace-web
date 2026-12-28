@@ -48,7 +48,7 @@ export function HeroSearch({ listingTypes }: { listingTypes: ListingTypeInfo[] }
   }
 
   return (
-    <form onSubmit={go} className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5" aria-label="Search for a place">
+    <form onSubmit={go} className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5" aria-label="Search for a place">
       <PlaceInput initial={place?.label ?? ''} onSelect={(l) => { setPlace(l); }} />
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Select label="Property type" value={type} onChange={(e) => setType(e.target.value)}>
