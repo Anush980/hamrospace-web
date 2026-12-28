@@ -54,6 +54,8 @@ _Last updated: landing/auth redesign and follow-up fixes in progress on branch `
 - Listing detail: the move-in date picker is hidden until the user presses Reserve; it opens in a bottom sheet on phones and a centered panel on desktop. Price and Reserve stay visible, and the reserve flow/date validation is unchanged.
 - Map: listing map always uses light CARTO voyager tiles (or light OSM tiles when no key is set), even in dark mode.
 - Home: recommendations from `GET /v1/recommendations/home` (best matches by default; asks for browser location to switch to nearest with a polite fallback), plus recent listings deduped against recommendations, property types, and a home services section with backend categories/providers.
+- Home services: public browse at `/home-services` with search and category filters, detail pages at `/home-services/[id]` with SEO metadata/OpenGraph/LocalBusiness JSON-LD, linked from the header, home page and sitemap.
+- UI polish: added route loading skeletons for home service browse/detail and listing detail, a home services error state, and refined detail breadcrumb/location formatting. Checked phone and desktop layouts plus dark mode in headless Chromium.
 
 ## Next phases (awaiting approval each)
 4. Host listing CRUD, backend-driven specs/amenities, drafts, idempotency, photo upload.

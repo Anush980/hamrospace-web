@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, MapPin, MessageCircle, Phone, Wrench } from 'lucide-react';
+import { ArrowLeft, ChevronRight, MapPin, MessageCircle, Phone, Wrench } from 'lucide-react';
 import { getHomeService, searchHomeServices } from '@/lib/server/homeServices';
 import { resolveImage } from '@/lib/server/mappers';
 import { Img } from '@/components/ui/Img';
@@ -48,6 +48,11 @@ export default async function HomeServiceDetailPage({ params }: Props) {
     .then((r) => r.items.filter((x) => x.id !== s.id).slice(0, 3))
     .catch(() => []);
 
+  const locationText = [s.address, s.city]
+    .filter((v): v is string => Boolean(v && v.trim()))
+    .filter((v, i, arr) => arr.findIndex((x) => x.toLowerCase().trim() === v.toLowerCase().trim()) === i)
+    .join(', ');
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -69,9 +74,9 @@ export default async function HomeServiceDetailPage({ params }: Props) {
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-1">
           <li><Link href="/" className="hover:text-accent">Home</Link></li>
-          <li aria-hidden>/</li>
+          <li aria-hidden><ChevronRight className="h-4 w-4" /></li>
           <li><Link href="/home-services" className="hover:text-accent">Home services</Link></li>
-          <li aria-hidden>/</li>
+          <li aria-hidden><ChevronRight className="h-4 w-4" /></li>
           <li aria-current="page" className="text-body">{s.name}</li>
         </ol>
       </nav>
@@ -94,10 +99,10 @@ export default async function HomeServiceDetailPage({ params }: Props) {
             {s.categoryName}
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{s.name}</h1>
-          {(s.city || s.address) && (
+          {locationText && (
             <p className="mt-2 flex items-center gap-1.5 text-[15px] text-muted">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-              {[s.address, s.city].filter(Boolean).join(', ')}
+              {locationText}
             </p>
           )}
 
