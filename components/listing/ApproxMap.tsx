@@ -13,11 +13,10 @@ export default function ApproxMap({ lat, lng, radius, label }: { lat: number; ln
     (async () => {
       const L = (await import('leaflet')).default;
       if (cancelled || !el.current) return;
-      const dark = document.documentElement.classList.contains('dark');
       map = L.map(el.current, { scrollWheelZoom: false, attributionControl: true }).setView([lat, lng], 14);
       if (MAP_KEY) {
-        const style = dark ? 'dark_all' : 'voyager';
-        L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${MAP_KEY}`, {
+        // Keep the map on light tiles so labels stay readable in dark mode too.
+        L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${MAP_KEY}`, {
           maxZoom: 20,
           attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
         }).addTo(map);

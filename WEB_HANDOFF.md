@@ -52,6 +52,7 @@ _Last updated: landing/auth redesign and follow-up fixes in progress on branch `
 - Landing, login/register/forgot/reset/verify shell, shared fields and buttons restyled to match the admin app (split-screen auth, icon inputs, admin card/field tokens). Committed as `70f6c60`.
 - Listing images: the API's seed data stores an absolute Unsplash URL in `objectKey`, so the storage prefix produced a malformed `publicUrl` (`http://127.0.0.1:9000/local-bucket/https://...`). The mapper now recovers the absolute URL from `objectKey` / embedded `publicUrl`, and the image fallback got a clearer placeholder.
 - Listing detail: the move-in date picker is hidden until the user presses Reserve; it opens in a bottom sheet on phones and a centered panel on desktop. Price and Reserve stay visible, and the reserve flow/date validation is unchanged.
+- Map: listing map always uses light CARTO voyager tiles (or light OSM tiles when no key is set), even in dark mode.
 
 ## Next phases (awaiting approval each)
 4. Host listing CRUD, backend-driven specs/amenities, drafts, idempotency, photo upload.
