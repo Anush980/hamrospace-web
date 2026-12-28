@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { CalendarDays, Lock, X } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -35,10 +36,13 @@ export function BookingCard({
   const [guests, setGuests] = useState(1);
   const [nights, setNights] = useState(1);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dateRef = useRef<HTMLInputElement>(null);
   const perNight = pricingType === 'PER_NIGHT';
   const guestMax = maxGuests && maxGuests > 0 ? maxGuests : 10;
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;
@@ -106,8 +110,8 @@ export function BookingCard({
     </div>
   );
 
-  const sheet = open && (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="reserve-title">
+  const sheet = open && mounted && createPortal(
+    <div className="fixed inset-0 z-[2000] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="reserve-title">
       <button type="button" tabIndex={-1} aria-label="Close booking panel" onClick={() => setOpen(false)} className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-[2px]" />
       <div className="relative w-full max-h-[92vh] overflow-y-auto rounded-t-2xl border border-line bg-surface p-5 shadow-pop sm:max-w-md sm:rounded-2xl sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
@@ -145,7 +149,8 @@ export function BookingCard({
         )}
         <p className="mt-3 text-center text-sm font-semibold text-ink">You won’t be charged yet</p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 
   return (
