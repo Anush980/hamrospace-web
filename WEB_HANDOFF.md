@@ -1,6 +1,6 @@
 # HamroSpace Web Handoff
 
-_Last updated: Phase 2 (auth, profile, backend metadata, listing type filter) complete on branch `feature/web-backend-parity`._
+_Last updated: Phase 3 (public pages, SEO, performance) complete on branch `feature/web-backend-parity`._
 
 ## Repository setup
 - The original folder had no Git repository. Baseline initialized locally on `master` as commit `0e73f90` (current code unchanged).
@@ -40,8 +40,15 @@ _Last updated: Phase 2 (auth, profile, backend metadata, listing type filter) co
 - Server API requests now have an 8s timeout (`AbortSignal.timeout`) and a clean timeout error, so builds don't hang/fail when the API is down.
 - Verified against the local disposable backend (`scripts/start-local-backend.sh`): listing type filter returns only the chosen type; profile PATCH and change-password succeed. `npm run typecheck`, `npm run lint`, `npm test` pass. Build with the API unreachable passes (sitemap tried the API and fell back to static entries).
 
+## Phase 3 — public pages, SEO, performance (done)
+- Fixed stale footer search links that still pointed at old `type=ROOM/FLAT/SHUTTER` values; footer now links to `/search?purpose=FOR_RENT` and `/search?purpose=FOR_SALE`.
+- Home page has its own metadata (title, description, canonical, OpenGraph) and fetches featured listings + backend listing types in parallel.
+- Listing detail fetch and its reviews now run in parallel.
+- Search page adds OpenGraph metadata; doc pages add canonical URLs.
+- Sitemap listing fetch uses a short timeout so a down API does not stall the build.
+- Verified: `npm run typecheck`, `npm run lint`, `npm test`, and build with API unreachable pass.
+
 ## Next phases (awaiting approval each)
-3. Public pages, SEO, performance.
 4. Host listing CRUD, backend-driven specs/amenities, drafts, idempotency, photo upload.
 5. Remaining user flows: bookings/payments/Khalti return validation, inquiries, reviews, notifications, home services, app reports.
 6. CI and hardening; refactor hardening, CI workflow, full lint/typecheck/test/build; final PASS/FAIL/NOT TESTED report.

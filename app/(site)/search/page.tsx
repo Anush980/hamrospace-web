@@ -20,6 +20,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
     title: 'Search places to rent in Nepal',
     description: 'Find rooms, flats, apartments, houses and shops near the place you choose, with a clear price up front.',
     alternates: { canonical: '/search' },
+    openGraph: { title: 'Search places to rent in Nepal', description: 'Find rooms, flats, apartments, houses and shops near the place you choose, with a clear price up front.' },
     // Filtered URLs are for people, not for search engines.
     robots: hasFilters(state) ? { index: false, follow: true } : undefined,
   };

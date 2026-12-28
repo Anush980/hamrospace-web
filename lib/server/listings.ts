@@ -34,7 +34,7 @@ function filterQuery(s: Partial<SearchState>) {
 
 const isLive = (c: PublicCard) => c.available;
 
-export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SIZE): Promise<PageResult<PublicCard>> {
+export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SIZE, timeoutMs?: number): Promise<PageResult<PublicCard>> {
   const page = Math.max(s.page ?? 1, 1);
   const paging = { pageNumber: page - 1, pageSize };
   const hasPoint = s.lat !== undefined && s.lng !== undefined;
@@ -46,6 +46,7 @@ export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SI
         '/v1/recommendations/home',
         { mode: 'nearest', ...filterQuery(s), ...paging },
         120,
+        timeoutMs,
       );
       const items = (raw.content ?? []).map((r) => toCard(r.listing, r.distanceKm)).filter(isLive);
       return {
@@ -61,7 +62,7 @@ export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SI
     }
   }
 
-  const raw = await apiGet<RawPage<RawListingSummary>>('/v1/listings', { ...filterQuery(s), ...paging }, 120);
+  const raw = await apiGet<RawPage<RawListingSummary>>('/v1/listings', { ...filterQuery(s), ...paging }, 120, timeoutMs);
   const items = (raw.content ?? []).map((l) => toCard(l)).filter(isLive);
   return {
     items,

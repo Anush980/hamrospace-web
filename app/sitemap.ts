@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const listings: MetadataRoute.Sitemap = [];
   try {
     for (let page = 1; page <= 20; page++) {
-      const r = await searchListings({ page }, 50);
+      const r = await searchListings({ page }, 50, 1500);
       r.items.forEach((l) => listings.push({ url: `${SITE_URL}/listings/${l.id}/${l.slug}`, lastModified: now, priority: 0.8 }));
       if (!r.hasNext || page >= r.totalPages) break;
     }

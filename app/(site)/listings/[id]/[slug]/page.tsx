@@ -47,10 +47,9 @@ function Fact({ icon: Icon, value, label }: { icon: typeof Bed; value: string | 
 
 export default async function ListingPage({ params }: P) {
   const { id, slug } = await params;
-  const l = await getListing(id);
+  const [l, reviews] = await Promise.all([getListing(id), getReviews(id)]);
   if (!l) notFound();
   if (slug !== l.slug) permanentRedirect(`/listings/${l.id}/${l.slug}`);
-  const reviews = await getReviews(l.id);
 
   const desc = l.description.trim();
   const head = desc.length > 420 ? desc.slice(0, 420).replace(/\s+\S*$/, '') : desc;

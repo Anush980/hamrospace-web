@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BadgeCheck, Building, Building2, EyeOff, Home, MessageSquareText, Store, Wallet, BedDouble, Tag as TagIcon } from 'lucide-react';
 import { getListingTypes, searchListings } from '@/lib/server/listings';
@@ -13,6 +14,17 @@ import { FAQ, HOW_STEPS } from '@/lib/content';
 import type { PublicCard } from '@/lib/types';
 
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: 'HamroSpace: Rent homes. Shop local.',
+  description: 'Rooms, flats, apartments, houses and shop shutters across Nepal, from hosts you can trust.',
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: 'HamroSpace: Rent homes. Shop local.',
+    description: 'Rooms, flats, apartments, houses and shop shutters across Nepal, from hosts you can trust.',
+    url: '/',
+  },
+};
 
 const TYPE_ICONS: Record<string, typeof Home> = {
   bed: BedDouble,
@@ -37,13 +49,11 @@ const TRUST = [
 ];
 
 export default async function HomePage() {
-  let initial: PublicCard[] = [];
-  try {
-    initial = (await searchListings({ page: 1 }, 10)).items;
-  } catch {
-    initial = [];
-  }
-  const listingTypes = await getListingTypes();
+  const [featured, listingTypes] = await Promise.all([
+    searchListings({ page: 1 }, 10).then((r) => r.items).catch(() => [] as PublicCard[]),
+    getListingTypes(),
+  ]);
+  const initial = featured;
 
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'Organization', name: 'HamroSpace', url: SITE_URL, logo: `${SITE_URL}/favicon.svg` },

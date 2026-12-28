@@ -57,6 +57,6 @@ export function unwrap<T>(r: RawResult): T {
   return unwrapEnvelope<T>(r.json, r.status, r.ok);
 }
 
-export async function apiGet<T>(path: string, query?: Record<string, unknown>, revalidate: number | false = 300): Promise<T> {
-  return unwrap<T>(await apiRequest(path, { query, revalidate }));
+export async function apiGet<T>(path: string, query?: Record<string, unknown>, revalidate: number | false = 300, timeoutMs?: number): Promise<T> {
+  return unwrap<T>(await apiRequest(path, { query, revalidate, timeoutMs }));
 }
