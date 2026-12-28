@@ -16,7 +16,7 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }): Promise<Metadata> {
   const d = DOCS[(await params).doc];
-  return d ? { title: d.title } : {};
+  return d ? { title: d.title, alternates: { canonical: `/${(await params).doc}` } } : {};
 }
 
 export default async function DocPage({ params }: { params: Promise<{ doc: string }> }) {

@@ -12,8 +12,8 @@ export async function GET(req: NextRequest) {
   const found = await Promise.all(ids.map((id) => getListing(id).catch(() => null)));
   const items: PublicCard[] = found
     .filter((l): l is NonNullable<typeof l> => Boolean(l))
-    .map(({ id, slug, title, tagline, rent, pricingType, area, propertyType, roomType, verified, available, rating, reviewCount, coverImageUrl }) => ({
-      id, slug, title, tagline, rent, pricingType, area, propertyType, roomType, verified, available, rating, reviewCount, coverImageUrl,
+    .map(({ id, slug, title, tagline, rent, pricingType, area, listingTypeId, listingTypeName, purpose, verified, available, rating, reviewCount, coverImageUrl }) => ({
+      id, slug, title, tagline, rent, pricingType, area, listingTypeId, listingTypeName, purpose, verified, available, rating, reviewCount, coverImageUrl,
     }));
   return NextResponse.json({ items });
 }

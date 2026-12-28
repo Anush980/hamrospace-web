@@ -1,14 +1,16 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export function Img({ src, alt, className, priority }: { src?: string | null; alt: string; className?: string; priority?: boolean }) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
   if (!src || failed) {
     return (
-      <div className={cn('flex h-full w-full items-center justify-center bg-line text-muted', className)} role="img" aria-label={alt}>
-        <ImageOff className="h-8 w-8" aria-hidden />
+      <div className={cn('flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-subtle to-line text-muted', className)} role="img" aria-label={alt}>
+        <ImageOff className="h-7 w-7" aria-hidden />
+        <span className="text-[11px] font-semibold uppercase tracking-wide">No photo</span>
       </div>
     );
   }

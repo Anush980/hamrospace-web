@@ -8,9 +8,8 @@ const COLUMNS = [
     title: 'Explore',
     links: [
       { href: '/search', label: 'Search places' },
-      { href: '/search?type=ROOM', label: 'Rooms' },
-      { href: '/search?type=FLAT', label: 'Flats' },
-      { href: '/search?type=SHUTTER', label: 'Shops' },
+      { href: '/search?purpose=FOR_RENT', label: 'Places for rent' },
+      { href: '/search?purpose=FOR_SALE', label: 'Places for sale' },
       { href: '/saved', label: 'Saved places' },
     ],
   },

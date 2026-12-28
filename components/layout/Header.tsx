@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn';
 
 const NAV = [
   { href: '/search', label: 'Search' },
+  { href: '/home-services', label: 'Home services' },
   { href: '/for-hosts', label: 'For hosts' },
   { href: '/download', label: 'Download app' },
 ];

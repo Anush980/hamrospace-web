@@ -1,5 +1,21 @@
-export type PropertyType = 'APARTMENT' | 'FLAT' | 'ROOM' | 'HOUSE' | 'SHUTTER';
-export type RoomType = 'ENTIRE_PLACE' | 'PRIVATE_ROOM' | 'SHARED_ROOM';
+export type ListingPurpose = 'FOR_RENT' | 'FOR_SALE';
+
+export interface ListingTypeInfo {
+  id: string;
+  code: string;
+  name: string;
+  icon?: string;
+  allowedPurposes?: ListingPurpose[];
+}
+
+export interface ResolvedSpecification {
+  code: string;
+  name: string;
+  value?: string | number | null;
+  icon?: string;
+  unit?: string;
+  highlight?: boolean;
+}
 export type PricingType = 'PER_NIGHT' | 'PER_WEEK' | 'PER_MONTH' | 'PER_HALF_YEAR' | 'PER_YEAR';
 export type BookingStatus =
   | 'REQUESTED' | 'ACCEPTED' | 'PAID' | 'PENDING' | 'CONFIRMED'
@@ -25,8 +41,9 @@ export interface RawListingSummary {
   bookingMode?: 'DIRECT' | 'REQUEST';
   address?: string;
   area?: string;
-  propertyType: PropertyType;
-  roomType?: RoomType;
+  purpose?: ListingPurpose;
+  listingType?: Partial<ListingTypeInfo> | null;
+  specifications?: ResolvedSpecification[];
   verified?: boolean;
   available?: boolean;
   averageRating?: number;
@@ -72,8 +89,10 @@ export interface PublicCard {
   rent: number;
   pricingType: PricingType;
   area: string;
-  propertyType: PropertyType;
-  roomType?: RoomType;
+  listingTypeId?: string;
+  listingTypeName: string;
+  purpose?: ListingPurpose;
+  specifications?: ResolvedSpecification[];
   verified: boolean;
   available: boolean;
   rating: number;

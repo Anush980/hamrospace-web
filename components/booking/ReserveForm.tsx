@@ -10,8 +10,8 @@ import { Notice } from '../ui/bits';
 import { useSession } from '../providers/SessionProvider';
 import { api } from '@/lib/client/api';
 import { ApiError, friendlyMessage } from '@/lib/errors';
-import { PRICING_UNIT, PROPERTY_LABEL, formatDate, formatRs } from '@/lib/format';
-import type { PricingType, PropertyType } from '@/lib/types';
+import { PRICING_UNIT, formatDate, formatRs } from '@/lib/format';
+import type { ListingPurpose, PricingType } from '@/lib/types';
 
 interface ReserveListing {
   id: string;
@@ -21,7 +21,8 @@ interface ReserveListing {
   rent: number;
   deposit?: number;
   pricingType: PricingType;
-  propertyType: PropertyType;
+  listingTypeName: string;
+  purpose?: ListingPurpose;
   coverImageUrl: string | null;
   houseRules: string[];
   maxGuests?: number;
@@ -112,7 +113,7 @@ export function ReserveForm({ listing: l, initial }: { listing: ReserveListing; 
       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-control bg-line"><Img src={l.coverImageUrl} alt="" /></div>
       <div className="min-w-0 self-center">
         <p className="line-clamp-1 font-bold text-ink">{l.title}</p>
-        <p className="text-sm text-muted">{PROPERTY_LABEL[l.propertyType]} in {l.area}</p>
+        <p className="text-sm text-muted">{l.listingTypeName} in {l.area}</p>
         <p className="mt-1 text-[15px]"><span className="tnum font-extrabold text-ink">{formatRs(l.rent)}</span> <span className="text-muted">{PRICING_UNIT[l.pricingType]}</span></p>
       </div>
     </div>

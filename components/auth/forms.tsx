@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Lock, Mail, User } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Checkbox, TextField } from '../ui/Field';
 import { Notice } from '../ui/bits';
@@ -59,8 +60,8 @@ export function LoginForm({ from }: { from?: string }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       {s.error && <Notice tone="bad">{s.error}</Notice>}
-      <TextField label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={s.errs.email} />
-      <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={s.errs.password} />
+      <TextField label="Email" type="email" autoComplete="username" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={s.errs.email} icon={<Mail className="h-4 w-4" />} />
+      <TextField label="Password" type="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} error={s.errs.password} icon={<Lock className="h-4 w-4" />} />
       <div className="flex items-center justify-between">
         <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)} label="Remember me" />
         <Link href="/forgot-password" className="min-h-[44px] content-center text-sm font-bold text-accent hover:underline">Forgot password?</Link>
@@ -107,9 +108,9 @@ export function SignupForm({ from }: { from?: string }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       {s.error && <Notice tone="bad">{s.error}</Notice>}
-      <TextField label="Full name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={s.errs.fullName} />
-      <TextField label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={s.errs.email} />
-      <TextField label="Password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={s.errs.password} hint="At least 8 characters." />
+      <TextField label="Full name" autoComplete="name" placeholder="Your full name" value={name} onChange={(e) => setName(e.target.value)} error={s.errs.fullName} icon={<User className="h-4 w-4" />} />
+      <TextField label="Email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={s.errs.email} icon={<Mail className="h-4 w-4" />} />
+      <TextField label="Password" type="password" autoComplete="new-password" placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} error={s.errs.password} hint="At least 8 characters." icon={<Lock className="h-4 w-4" />} />
       <div>
         <Checkbox checked={terms} onChange={(e) => setTerms(e.target.checked)} label={<>I agree to the <Link href="/terms" className="font-bold text-accent underline" target="_blank">Terms</Link> and <Link href="/privacy" className="font-bold text-accent underline" target="_blank">Privacy Policy</Link></>} />
         {s.errs.terms && <p className="text-[13px] font-medium text-danger">{s.errs.terms}</p>}
@@ -213,7 +214,7 @@ export function ForgotForm() {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       {s.error && <Notice tone="bad">{s.error}</Notice>}
-      <TextField label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={s.errs.email} />
+      <TextField label="Email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={s.errs.email} icon={<Mail className="h-4 w-4" />} />
       <Button type="submit" size="lg" className="w-full" loading={s.loading}>Send reset code</Button>
       <p className="text-center text-sm"><Link href="/login" className="font-bold text-accent hover:underline">Back to log in</Link></p>
     </form>

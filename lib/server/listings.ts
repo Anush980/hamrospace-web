@@ -4,7 +4,7 @@ import { toCard, toPublicListing, toReview } from './mappers';
 import { ApiError } from '../errors';
 import { PAGE_SIZE, type SearchState } from '../search';
 import type {
-  Amenity, PageResult, PublicCard, PublicListing, PublicReview, RawListingDetail, RawListingSummary,
+  Amenity, ListingTypeInfo, PageResult, PublicCard, PublicListing, PublicReview, RawListingDetail, RawListingSummary,
 } from '../types';
 
 interface RawPage<T> {
@@ -23,7 +23,8 @@ function filterQuery(s: Partial<SearchState>) {
     latitude: s.lat,
     longitude: s.lng,
     radiusKm: hasPoint ? s.radius : undefined,
-    propertyType: s.type,
+    listingTypeId: s.type,
+    purpose: s.purpose,
     minPrice: s.min,
     maxPrice: s.max,
     verifiedOnly: s.verified ? true : undefined,
@@ -33,7 +34,7 @@ function filterQuery(s: Partial<SearchState>) {
 
 const isLive = (c: PublicCard) => c.available;
 
-export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SIZE): Promise<PageResult<PublicCard>> {
+export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SIZE, timeoutMs?: number): Promise<PageResult<PublicCard>> {
   const page = Math.max(s.page ?? 1, 1);
   const paging = { pageNumber: page - 1, pageSize };
   const hasPoint = s.lat !== undefined && s.lng !== undefined;
@@ -45,6 +46,7 @@ export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SI
         '/v1/recommendations/home',
         { mode: 'nearest', ...filterQuery(s), ...paging },
         120,
+        timeoutMs,
       );
       const items = (raw.content ?? []).map((r) => toCard(r.listing, r.distanceKm)).filter(isLive);
       return {
@@ -60,7 +62,7 @@ export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SI
     }
   }
 
-  const raw = await apiGet<RawPage<RawListingSummary>>('/v1/listings', { ...filterQuery(s), ...paging }, 120);
+  const raw = await apiGet<RawPage<RawListingSummary>>('/v1/listings', { ...filterQuery(s), ...paging }, 120, timeoutMs);
   const items = (raw.content ?? []).map((l) => toCard(l)).filter(isLive);
   return {
     items,
@@ -69,6 +71,20 @@ export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SI
     totalPages: raw.totalPages ?? 1,
     hasNext: Boolean(raw.hasNext),
   };
+}
+
+export async function getRecentListings(pageSize = 8, timeoutMs?: number): Promise<PublicCard[]> {
+  try {
+    const raw = await apiGet<RawPage<RawListingSummary>>(
+      '/v1/listings',
+      { pageNumber: 0, pageSize, sortBy: 'createdAt', sortDirection: 'desc' },
+      120,
+      timeoutMs,
+    );
+    return (raw.content ?? []).map((l) => toCard(l)).filter(isLive);
+  } catch {
+    return [];
+  }
 }
 
 export async function getListing(id: string): Promise<PublicListing | null> {
@@ -90,6 +106,15 @@ export async function getReviews(id: string): Promise<PublicReview[]> {
       300,
     );
     return (raw.content ?? []).filter((r) => !r.hidden).map(toReview);
+  } catch {
+    return [];
+  }
+}
+
+export async function getListingTypes(): Promise<ListingTypeInfo[]> {
+  try {
+    const raw = await apiGet<ListingTypeInfo[]>('/v1/listing-types', undefined, 3600);
+    return Array.isArray(raw) ? raw : [];
   } catch {
     return [];
   }
