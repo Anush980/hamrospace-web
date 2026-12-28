@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  BadgeCheck, Building, Building2, EyeOff, Home, MessageSquareText, Store, Wallet, BedDouble, Tag as TagIcon, Users,
+  BadgeCheck, Building, Building2, EyeOff, Home, MessageSquareText, Store, Wallet, BedDouble, Tag as TagIcon, Users, Wrench,
 } from 'lucide-react';
-import { getListingTypes, searchListings } from '@/lib/server/listings';
+import { getListingTypes, getRecentListings } from '@/lib/server/listings';
+import { getHomeRecommendations } from '@/lib/server/recommendations';
+import { getHomeServiceCategories, searchHomeServices } from '@/lib/server/homeServices';
 import { SITE_URL } from '@/lib/server/config';
 import { HeroSearch } from '@/components/search/HeroSearch';
 import { ListingCard } from '@/components/listing/ListingCard';
+import { HomeRecommendations } from '@/components/home/HomeRecommendations';
+import { formatRs } from '@/lib/format';
 import { FaqList } from '@/components/layout/FaqList';
 import { FAQ, HOW_STEPS } from '@/lib/content';
 import type { PublicCard } from '@/lib/types';
@@ -48,10 +52,15 @@ const TRUST = [
 ];
 
 export default async function HomePage() {
-  const [featured, listingTypes] = await Promise.all([
-    searchListings({ page: 1 }, 10).then((r) => r.items).catch(() => [] as PublicCard[]),
+  const [recommendations, recentAll, listingTypes, serviceCategories, homeServices] = await Promise.all([
+    getHomeRecommendations({ pageSize: 8 }).then((r) => r.items).catch(() => [] as PublicCard[]),
+    getRecentListings(12),
     getListingTypes(),
+    getHomeServiceCategories(),
+    searchHomeServices({ pageSize: 4 }).then((r) => r.items).catch(() => []),
   ]);
+  const recIds = new Set(recommendations.map((l) => l.id));
+  const recent = recentAll.filter((l) => !recIds.has(l.id)).slice(0, 4);
 
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'Organization', name: 'HamroSpace', url: SITE_URL, logo: `${SITE_URL}/favicon.svg` },
@@ -108,18 +117,20 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="container-page mt-16" aria-labelledby="featured-h">
+      <HomeRecommendations initial={recommendations} />
+
+      <section className="container-page mt-16" aria-labelledby="recent-h">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 id="featured-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">Featured places</h2>
-            <p className="mt-1 text-[15px] text-muted">Places you can request to book today.</p>
+            <h2 id="recent-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">Recently added</h2>
+            <p className="mt-1 text-[15px] text-muted">The newest places on HamroSpace.</p>
           </div>
           <Link href="/search" className="min-h-[44px] content-center text-sm font-bold text-accent hover:underline">See all</Link>
         </div>
-        {featured.length > 0 ? (
+        {recent.length > 0 ? (
           <ul className="mt-8 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {featured.slice(0, 8).map((l, i) => (
-              <li key={l.id}><ListingCard listing={l} priority={i < 4} /></li>
+            {recent.map((l) => (
+              <li key={l.id}><ListingCard listing={l} /></li>
             ))}
           </ul>
         ) : (
@@ -129,6 +140,54 @@ export default async function HomePage() {
           </div>
         )}
       </section>
+
+      {(serviceCategories.length > 0 || homeServices.length > 0) && (
+        <section className="container-page mt-24" aria-labelledby="services-h">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 id="services-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">Home services</h2>
+              <p className="mt-1 text-[15px] text-muted">Plumbers, electricians, cleaners and movers approved on HamroSpace.</p>
+            </div>
+            <Link href="/home-services" className="min-h-[44px] content-center text-sm font-bold text-accent hover:underline">Browse all</Link>
+          </div>
+          {serviceCategories.length > 0 && (
+            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {serviceCategories.slice(0, 4).map((c) => (
+                <li key={c.id}>
+                  <Link
+                    href={`/home-services?category=${c.id}`}
+                    className="flex min-h-[96px] flex-col justify-between rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-brand/40 hover:bg-brand-soft"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-softink">
+                      <Wrench className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="mt-3 text-sm font-bold text-ink">{c.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {homeServices.length > 0 && (
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {homeServices.map((s) => (
+                <li key={s.id}>
+                  <Link
+                    href={`/home-services/${s.id}`}
+                    className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:border-brand/40"
+                  >
+                    <span className="text-xs font-bold uppercase tracking-wide text-brand-softink">{s.categoryName}</span>
+                    <span className="mt-1 text-base font-bold text-ink">{s.name}</span>
+                    <span className="mt-1 line-clamp-1 text-sm text-muted">{s.city || s.address}</span>
+                    {typeof s.serviceCharge === 'number' && (
+                      <span className="mt-3 text-sm font-bold text-ink">{formatRs(s.serviceCharge)} <span className="font-medium text-muted">service charge</span></span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section className="container-page mt-24" aria-labelledby="how-h">
         <h2 id="how-h" className="text-2xl font-extrabold tracking-tight sm:text-[28px]">How it works</h2>

@@ -73,6 +73,20 @@ export async function searchListings(s: Partial<SearchState>, pageSize = PAGE_SI
   };
 }
 
+export async function getRecentListings(pageSize = 8, timeoutMs?: number): Promise<PublicCard[]> {
+  try {
+    const raw = await apiGet<RawPage<RawListingSummary>>(
+      '/v1/listings',
+      { pageNumber: 0, pageSize, sortBy: 'createdAt', sortDirection: 'desc' },
+      120,
+      timeoutMs,
+    );
+    return (raw.content ?? []).map((l) => toCard(l)).filter(isLive);
+  } catch {
+    return [];
+  }
+}
+
 export async function getListing(id: string): Promise<PublicListing | null> {
   try {
     const raw = await apiGet<RawListingDetail>(`/v1/listings/${encodeURIComponent(id)}`, undefined, 300);
