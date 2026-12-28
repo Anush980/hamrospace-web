@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SearchX, WifiOff, X } from 'lucide-react';
-import { getAmenities, searchListings } from '@/lib/server/listings';
+import { getAmenities, getListingTypes, searchListings } from '@/lib/server/listings';
 import { hasFilters, parseSearch, toSearchParams, type SearchState } from '@/lib/search';
 import { ListingCard } from '@/components/listing/ListingCard';
 import { FilterBar } from '@/components/search/FilterBar';
 import { Pagination } from '@/components/search/Pagination';
 import { EmptyState } from '@/components/ui/bits';
 import { ButtonLink } from '@/components/ui/Button';
-import { PROPERTY_LABEL, formatRs } from '@/lib/format';
+import { PURPOSE_LABEL, formatRs } from '@/lib/format';
 import { friendlyMessage } from '@/lib/errors';
 import type { PageResult, PublicCard } from '@/lib/types';
 
@@ -34,11 +34,15 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   } catch (e) {
     errorText = friendlyMessage(e);
   }
-  const amenities = await getAmenities();
+  const [amenities, listingTypes] = await Promise.all([getAmenities(), getListingTypes()]);
 
   const hasPoint = state.lat !== undefined;
   const chips: { key: string; label: string; next: Partial<SearchState> }[] = [];
-  if (state.type) chips.push({ key: 'type', label: PROPERTY_LABEL[state.type], next: { type: undefined } });
+  if (state.type) {
+    const typeName = listingTypes.find((t) => t.id === state.type)?.name ?? 'Property type';
+    chips.push({ key: 'type', label: typeName, next: { type: undefined } });
+  }
+  if (state.purpose) chips.push({ key: 'purpose', label: PURPOSE_LABEL[state.purpose], next: { purpose: undefined } });
   if (state.min !== undefined || state.max !== undefined)
     chips.push({
       key: 'budget',
@@ -54,7 +58,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
     const qs = toSearchParams({ ...state, ...next, page: 1 }).toString();
     return `/search${qs ? `?${qs}` : ''}`;
   };
-  const clearAllHref = hasPoint ? hrefWithout({ type: undefined, min: undefined, max: undefined, verified: false, amenities: [] }) : '/search';
+  const clearAllHref = hasPoint ? hrefWithout({ type: undefined, purpose: undefined, min: undefined, max: undefined, verified: false, amenities: [] }) : '/search';
 
   const total = result?.totalElements ?? 0;
   const heading = hasPoint
@@ -67,7 +71,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
     <div className="container-page py-6">
       <h1 className="sr-only">Search places to rent</h1>
       <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <FilterBar state={state} amenities={amenities} activeCount={chips.length} />
+        <FilterBar state={state} amenities={amenities} listingTypes={listingTypes} activeCount={chips.length} />
       </div>
 
       <div className="mt-6">

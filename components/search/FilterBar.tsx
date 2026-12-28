@@ -7,12 +7,12 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Checkbox, Select } from '../ui/Field';
 import { useStoredLocation } from '@/lib/client/useStoredLocation';
-import { PROPERTY_LABEL } from '@/lib/format';
-import { PROPERTY_TYPES, RADIUS_PRESETS, toSearchParams, type SearchState, type StoredLocation } from '@/lib/search';
-import type { Amenity, PropertyType } from '@/lib/types';
+import { PURPOSE_LABEL } from '@/lib/format';
+import { RADIUS_PRESETS, toSearchParams, type SearchState, type StoredLocation } from '@/lib/search';
+import type { Amenity, ListingPurpose, ListingTypeInfo } from '@/lib/types';
 import { cn } from '@/lib/cn';
 
-export function FilterBar({ state, amenities, activeCount }: { state: SearchState; amenities: Amenity[]; activeCount: number }) {
+export function FilterBar({ state, amenities, listingTypes, activeCount }: { state: SearchState; amenities: Amenity[]; listingTypes: ListingTypeInfo[]; activeCount: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [, saveLoc] = useStoredLocation();
@@ -48,9 +48,9 @@ export function FilterBar({ state, amenities, activeCount }: { state: SearchStat
 
       <label className="inline-flex items-center">
         <span className="sr-only">Property type</span>
-        <select value={state.type ?? ''} onChange={(e) => push({ type: (e.target.value || undefined) as PropertyType | undefined })} className={cn(pill, 'appearance-none pr-4')}>
+        <select value={state.type ?? ''} onChange={(e) => push({ type: e.target.value || undefined })} className={cn(pill, 'appearance-none pr-4')}>
           <option value="">Any type</option>
-          {PROPERTY_TYPES.map((t) => <option key={t} value={t}>{PROPERTY_LABEL[t]}</option>)}
+          {listingTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
       </label>
 
@@ -73,16 +73,22 @@ export function FilterBar({ state, amenities, activeCount }: { state: SearchStat
         variant="drawer"
         footer={
           <div className="flex gap-3">
-            <Button variant="secondary" className="flex-1" onClick={() => { push({ type: undefined, min: undefined, max: undefined, verified: false, amenities: [] }); setDrawer(false); }}>Clear all</Button>
+            <Button variant="secondary" className="flex-1" onClick={() => { push({ type: undefined, purpose: undefined, min: undefined, max: undefined, verified: false, amenities: [] }); setDrawer(false); }}>Clear all</Button>
             <Button className="flex-1" onClick={() => { push(draft); setDrawer(false); }}>Show places</Button>
           </div>
         }
       >
         <div className="space-y-6">
-          <Select label="Property type" value={draft.type ?? ''} onChange={(e) => setDraft({ ...draft, type: (e.target.value || undefined) as PropertyType | undefined })}>
-            <option value="">Any type</option>
-            {PROPERTY_TYPES.map((t) => <option key={t} value={t}>{PROPERTY_LABEL[t]}</option>)}
-          </Select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select label="Property type" value={draft.type ?? ''} onChange={(e) => setDraft({ ...draft, type: e.target.value || undefined })}>
+              <option value="">Any type</option>
+              {listingTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </Select>
+            <Select label="Purpose" value={draft.purpose ?? ''} onChange={(e) => setDraft({ ...draft, purpose: (e.target.value || undefined) as ListingPurpose | undefined })}>
+              <option value="">Rent or sale</option>
+              {(Object.keys(PURPOSE_LABEL) as ListingPurpose[]).map((p) => <option key={p} value={p}>{PURPOSE_LABEL[p]}</option>)}
+            </Select>
+          </div>
 
           <fieldset>
             <legend className="mb-1.5 text-[13px] font-bold text-ink">Budget (Rs)</legend>

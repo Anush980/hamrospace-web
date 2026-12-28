@@ -2,23 +2,24 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { LogOut, Mail } from 'lucide-react';
+import { useState } from 'react';
+import { KeyRound, LogOut, Mail, Pencil } from 'lucide-react';
 import { useSession } from '../providers/SessionProvider';
 import { useTheme, type ThemeChoice } from '../providers/ThemeProvider';
 import { Avatar, Notice, Tag } from '../ui/bits';
 import { Button } from '../ui/Button';
+import { ProfileForm, type ProfileData } from './ProfileForm';
 import { api, authCall } from '@/lib/client/api';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
-
-interface Profile { fullName?: string; email?: string; phoneNumber?: string; createdAt?: string; isEmailVerified?: boolean; profileImageUrl?: string }
 
 export function AccountHome() {
   const { user, refresh } = useSession();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
-  const q = useQuery({ queryKey: ['profile'], queryFn: () => api<Profile>('v1/profile/me') });
+  const q = useQuery({ queryKey: ['profile'], queryFn: () => api<ProfileData>('v1/profile/me') });
   const p = q.data;
+  const [editing, setEditing] = useState(false);
 
   async function logout() {
     try { await authCall('logout'); } catch {}
@@ -46,14 +47,37 @@ export function AccountHome() {
       )}
 
       <section className="rounded-card border border-line p-5" aria-labelledby="pi">
-        <h2 id="pi" className="text-lg font-bold">Personal info</h2>
-        <dl className="mt-4 space-y-3 text-[15px]">
-          <div className="flex justify-between gap-4"><dt>Name</dt><dd className="font-semibold text-ink">{p?.fullName ?? user?.fullName}</dd></div>
-          <div className="flex justify-between gap-4"><dt>Email</dt><dd className="flex items-center gap-2 font-semibold text-ink">{p?.email ?? user?.email} {verified ? <Tag tone="verified">Verified</Tag> : null}</dd></div>
-          {p?.phoneNumber && <div className="flex justify-between gap-4"><dt>Phone</dt><dd className="font-semibold text-ink">{p.phoneNumber}</dd></div>}
-          {p?.createdAt && <div className="flex justify-between gap-4"><dt>Member since</dt><dd className="font-semibold text-ink">{formatDate(p.createdAt)}</dd></div>}
-        </dl>
-        <p className="mt-4 text-sm text-muted">Editing your profile from the website is coming soon. You can update it in the HamroSpace app.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="pi" className="text-lg font-bold">Personal info</h2>
+          {!editing && (
+            <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+              <Pencil className="h-4 w-4" aria-hidden /> Edit profile
+            </Button>
+          )}
+        </div>
+        {editing ? (
+          <ProfileForm profile={p} onDone={() => setEditing(false)} />
+        ) : (
+          <>
+            <dl className="mt-4 space-y-3 text-[15px]">
+              <div className="flex justify-between gap-4"><dt>Name</dt><dd className="font-semibold text-ink">{p?.fullName ?? user?.fullName}</dd></div>
+              <div className="flex justify-between gap-4"><dt>Email</dt><dd className="flex items-center gap-2 font-semibold text-ink">{p?.email ?? user?.email} {verified ? <Tag tone="verified">Verified</Tag> : null}</dd></div>
+              {p?.phoneNumber && <div className="flex justify-between gap-4"><dt>Phone</dt><dd className="font-semibold text-ink">{p.phoneNumber}</dd></div>}
+              {p?.whatsappNumber && <div className="flex justify-between gap-4"><dt>WhatsApp</dt><dd className="font-semibold text-ink">{p.whatsappNumber}</dd></div>}
+              {p?.address && <div className="flex justify-between gap-4"><dt>Address</dt><dd className="text-right font-semibold text-ink">{p.address}</dd></div>}
+              {p?.createdAt && <div className="flex justify-between gap-4"><dt>Member since</dt><dd className="font-semibold text-ink">{formatDate(p.createdAt)}</dd></div>}
+            </dl>
+            {p?.bio && <p className="mt-4 whitespace-pre-line text-[15px]">{p.bio}</p>}
+          </>
+        )}
+      </section>
+
+      <section className="rounded-card border border-line p-5" aria-labelledby="sec">
+        <h2 id="sec" className="text-lg font-bold">Security</h2>
+        <p className="mt-2 text-[15px] text-muted">Keep your account safe by updating your password.</p>
+        <Link href="/account/password" className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-accent hover:underline">
+          <KeyRound className="h-4 w-4" aria-hidden /> Change password
+        </Link>
       </section>
 
       <section className="rounded-card border border-line p-5" aria-labelledby="ap">

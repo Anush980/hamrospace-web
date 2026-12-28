@@ -10,6 +10,8 @@ export interface RawResult {
   json: any;
 }
 
+const DEFAULT_TIMEOUT_MS = 8000;
+
 interface Options {
   method?: string;
   query?: Record<string, unknown>;
@@ -17,6 +19,8 @@ interface Options {
   token?: string | null;
   /** seconds for ISR caching of GET requests; false = never cache */
   revalidate?: number | false;
+  /** abort the request after this many ms (keeps builds safe when the API hangs) */
+  timeoutMs?: number;
 }
 
 export async function apiRequest(path: string, o: Options = {}): Promise<RawResult> {
@@ -30,6 +34,7 @@ export async function apiRequest(path: string, o: Options = {}): Promise<RawResu
     method,
     headers,
     body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
+    signal: AbortSignal.timeout(o.timeoutMs ?? DEFAULT_TIMEOUT_MS),
   };
   if (method !== 'GET' || o.token || o.revalidate === false) init.cache = 'no-store';
   else if (typeof o.revalidate === 'number') init.next = { revalidate: o.revalidate };
@@ -37,7 +42,10 @@ export async function apiRequest(path: string, o: Options = {}): Promise<RawResu
   let res: Response;
   try {
     res = await fetch(url, init);
-  } catch {
+  } catch (e) {
+    if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+      throw new ApiError(0, 'The server took too long to respond. Please try again.', 'TIMEOUT');
+    }
     throw new ApiError(0, 'No connection. Check your internet and try again.', 'NETWORK');
   }
   const text = await res.text();

@@ -1,6 +1,6 @@
 # HamroSpace Web Handoff
 
-_Last updated: Phase 1 foundation complete on branch `feature/web-backend-parity`._
+_Last updated: Phase 2 (auth, profile, backend metadata, listing type filter) complete on branch `feature/web-backend-parity`._
 
 ## Repository setup
 - The original folder had no Git repository. Baseline initialized locally on `master` as commit `0e73f90` (current code unchanged).
@@ -32,11 +32,19 @@ _Last updated: Phase 1 foundation complete on branch `feature/web-backend-parity
   - lint: PASS (2 existing hooks warnings)
   - tests: PASS (7 tests)
 
+## Phase 2 — auth, profile, metadata (done)
+- Listing type metadata now comes from the backend (`GET /v1/listing-types`). Removed the hardcoded `PropertyType` / `PROPERTY_TYPES` / `PROPERTY_LABEL` and `roomType` usage.
+- Fixed the broken listing search filter: `type` now carries a `listingTypeId` UUID and is sent as `listingTypeId` (previously `propertyType`, which the backend ignored). Added `purpose` (`FOR_RENT` / `FOR_SALE`) filter and chips.
+- Home page type tiles, hero search, filter bar, search chips, listing cards, detail page and reserve summary all read the backend `listingType` + `purpose` fields via a safe `listingTypeName` / `purpose` mapper.
+- Account page now supports profile editing (`PATCH /v1/profile/me`: name, phone, WhatsApp, address type/address, bio, Khalti payout number) and a change-password page (`POST /v1/auth/change-password`).
+- Server API requests now have an 8s timeout (`AbortSignal.timeout`) and a clean timeout error, so builds don't hang/fail when the API is down.
+- Verified against the local disposable backend (`scripts/start-local-backend.sh`): listing type filter returns only the chosen type; profile PATCH and change-password succeed. `npm run typecheck`, `npm run lint`, `npm test` pass. Build with the API unreachable passes (sitemap tried the API and fell back to static entries).
+
 ## Next phases (awaiting approval each)
-2. Auth/profile + listing metadata, fix type filter and hardcoded types; resilient build/sitemap timeouts/revalidation; SEO/performance.
-3. Host listing CRUD, backend-driven specs/amenities, drafts, idempotency, photo upload.
-4. Bookings/payments/Khalti return validation, inquiries, reviews, notifications, home services, app reports.
-5. Refactor hardening, CI workflow, full lint/typecheck/test/build; final PASS/FAIL/NOT TESTED report.
+3. Public pages, SEO, performance.
+4. Host listing CRUD, backend-driven specs/amenities, drafts, idempotency, photo upload.
+5. Remaining user flows: bookings/payments/Khalti return validation, inquiries, reviews, notifications, home services, app reports.
+6. CI and hardening; refactor hardening, CI workflow, full lint/typecheck/test/build; final PASS/FAIL/NOT TESTED report.
 
 ## Open decision
 - Khalti web return URL: need a web return route/URL that does not break Flutter. This requires backend return-URL configuration and must be approved before changing backend.

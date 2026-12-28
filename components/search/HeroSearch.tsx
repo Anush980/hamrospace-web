@@ -6,8 +6,8 @@ import { PlaceInput } from './PlaceInput';
 import { Button } from '../ui/Button';
 import { Select } from '../ui/Field';
 import { useStoredLocation } from '@/lib/client/useStoredLocation';
-import { PROPERTY_LABEL } from '@/lib/format';
-import { PROPERTY_TYPES, toSearchParams, type StoredLocation } from '@/lib/search';
+import { toSearchParams, type StoredLocation } from '@/lib/search';
+import type { ListingTypeInfo } from '@/lib/types';
 
 const BUDGETS = [
   { v: '', label: 'Any budget' },
@@ -17,7 +17,7 @@ const BUDGETS = [
   { v: '50000-', label: 'Rs 50,000 and above' },
 ];
 
-export function HeroSearch() {
+export function HeroSearch({ listingTypes }: { listingTypes: ListingTypeInfo[] }) {
   const router = useRouter();
   const [stored, setStored] = useStoredLocation();
   const [place, setPlace] = useState<StoredLocation | null>(null);
@@ -36,7 +36,7 @@ export function HeroSearch() {
       lat: place?.lat,
       lng: place?.lng,
       radius: 5,
-      type: (type || undefined) as never,
+      type: type || undefined,
       min: min ? Number(min) : undefined,
       max: max ? Number(max) : undefined,
       verified: false,
@@ -53,7 +53,7 @@ export function HeroSearch() {
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Select label="Property type" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">Any type</option>
-          {PROPERTY_TYPES.map((t) => <option key={t} value={t}>{PROPERTY_LABEL[t]}</option>)}
+          {listingTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </Select>
         <Select label="Budget (per month)" value={budget} onChange={(e) => setBudget(e.target.value)}>
           {BUDGETS.map((b) => <option key={b.v} value={b.v}>{b.label}</option>)}

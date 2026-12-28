@@ -19,7 +19,7 @@ export default async function ReservePage({
   if (!l) notFound();
   const summary = {
     id: l.id, slug: l.slug, title: l.title, area: l.area, rent: l.rent, deposit: l.deposit, pricingType: l.pricingType,
-    propertyType: l.propertyType, coverImageUrl: l.coverImageUrl, houseRules: l.houseRules, maxGuests: l.maxGuests,
+    listingTypeName: l.listingTypeName, purpose: l.purpose, coverImageUrl: l.coverImageUrl, houseRules: l.houseRules, maxGuests: l.maxGuests,
     availableFrom: l.availableFrom, available: l.available,
   };
   return (

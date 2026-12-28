@@ -11,7 +11,7 @@ import { AmenityIcon } from '@/components/listing/AmenityIcon';
 import { ReviewList } from '@/components/listing/ReviewList';
 import { SaveButton } from '@/components/listing/SaveButton';
 import { Avatar, Notice, Stars, Tag } from '@/components/ui/bits';
-import { PRICING_UNIT, PROPERTY_LABEL, enumLabel, formatDate, formatRs, truncate } from '@/lib/format';
+import { PRICING_UNIT, PURPOSE_LABEL, formatDate, formatRs, truncate } from '@/lib/format';
 
 export const revalidate = 300;
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const l = await getListing(id).catch(() => null);
   if (!l) return { title: 'Place not found', robots: { index: false, follow: false } };
   const title = `${l.title} in ${l.area}`;
-  const description = truncate(l.description || l.tagline || `${PROPERTY_LABEL[l.propertyType]} for rent in ${l.area}`, 155);
+  const description = truncate(l.description || l.tagline || `${l.listingTypeName} for rent in ${l.area}`, 155);
   return {
     title,
     description,
@@ -109,8 +109,8 @@ export default async function ListingPage({ params }: P) {
         <div className="min-w-0 space-y-10">
           <div className="flex flex-wrap gap-2">
             {l.verified && <Tag tone="verified">Verified host</Tag>}
-            <Tag>{PROPERTY_LABEL[l.propertyType]}</Tag>
-            {l.roomType && <Tag>{enumLabel(l.roomType)}</Tag>}
+            <Tag>{l.listingTypeName}</Tag>
+            {l.purpose && <Tag>{PURPOSE_LABEL[l.purpose]}</Tag>}
           </div>
 
           {(l.bedrooms || l.bathrooms || l.maxGuests || l.areaSqFt || l.beds) ? (
@@ -151,7 +151,6 @@ export default async function ListingPage({ params }: P) {
           <section aria-labelledby="good-h">
             <h2 id="good-h" className="text-[22px] font-bold">Good to know</h2>
             <dl className="mt-4 grid gap-x-8 gap-y-3 text-[15px] sm:grid-cols-2">
-              {l.roomType && <div className="flex justify-between gap-4 border-b border-line pb-3"><dt>Space</dt><dd className="font-semibold text-ink">{enumLabel(l.roomType)}</dd></div>}
               {l.deposit ? <div className="flex justify-between gap-4 border-b border-line pb-3"><dt>Security deposit</dt><dd className="tnum font-semibold text-ink">{formatRs(l.deposit)}</dd></div> : null}
               {l.availableFrom && <div className="flex justify-between gap-4 border-b border-line pb-3"><dt>Available from</dt><dd className="font-semibold text-ink">{formatDate(l.availableFrom)}</dd></div>}
               {l.minStayMonths ? <div className="flex justify-between gap-4 border-b border-line pb-3"><dt>Minimum stay</dt><dd className="font-semibold text-ink">{l.minStayMonths} {l.minStayMonths === 1 ? 'month' : 'months'}</dd></div> : null}

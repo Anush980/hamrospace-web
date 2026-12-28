@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { BadgeCheck, Building, Building2, EyeOff, Home, MessageSquareText, Store, Wallet, BedDouble } from 'lucide-react';
-import { searchListings } from '@/lib/server/listings';
+import { BadgeCheck, Building, Building2, EyeOff, Home, MessageSquareText, Store, Wallet, BedDouble, Tag as TagIcon } from 'lucide-react';
+import { getListingTypes, searchListings } from '@/lib/server/listings';
 import { STORE_LINKS, SITE_URL } from '@/lib/server/config';
 import { HeroSearch } from '@/components/search/HeroSearch';
 import { PlacesRail } from '@/components/search/PlacesRail';
@@ -14,13 +14,20 @@ import type { PublicCard } from '@/lib/types';
 
 export const revalidate = 300;
 
-const TYPES = [
-  { type: 'ROOM', label: 'Room', icon: BedDouble },
-  { type: 'FLAT', label: 'Flat', icon: Building },
-  { type: 'APARTMENT', label: 'Apartment', icon: Building2 },
-  { type: 'HOUSE', label: 'House', icon: Home },
-  { type: 'SHUTTER', label: 'Shop', icon: Store },
-];
+const TYPE_ICONS: Record<string, typeof Home> = {
+  bed: BedDouble,
+  room: BedDouble,
+  building: Building,
+  apartment: Building2,
+  flat: Building2,
+  house: Home,
+  shop: Store,
+  store: Store,
+};
+
+function typeIcon(icon?: string) {
+  return (icon && TYPE_ICONS[icon.toLowerCase()]) || TagIcon;
+}
 
 const TRUST = [
   { icon: BadgeCheck, title: 'Verified places', text: 'Our team reviews every place before it goes live, and marks verified ones with a badge.' },
@@ -36,6 +43,7 @@ export default async function HomePage() {
   } catch {
     initial = [];
   }
+  const listingTypes = await getListingTypes();
 
   const jsonLd = [
     { '@context': 'https://schema.org', '@type': 'Organization', name: 'HamroSpace', url: SITE_URL, logo: `${SITE_URL}/favicon.svg` },
@@ -55,23 +63,28 @@ export default async function HomePage() {
             Find your space, close to home
           </h1>
           <p className="mt-4 max-w-md text-lg leading-8">Rooms, flats and houses near you, from hosts you can trust.</p>
-          <div className="mt-8 max-w-xl"><HeroSearch /></div>
+          <div className="mt-8 max-w-xl"><HeroSearch listingTypes={listingTypes} /></div>
         </div>
         <HeroMap />
       </section>
 
       <section className="container-page mt-14" aria-labelledby="types-h">
         <h2 id="types-h" className="sr-only">Browse by property type</h2>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {TYPES.map(({ type, label, icon: Icon }) => (
-            <li key={type}>
-              <Link href={`/search?type=${type}`} className="flex min-h-[88px] flex-col items-start justify-between rounded-card border border-line bg-surface p-4 hover:border-accent hover:bg-brand-soft">
-                <Icon className="h-6 w-6 text-accent" aria-hidden />
-                <span className="font-bold text-ink">{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {listingTypes.length > 0 && (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {listingTypes.map((t) => {
+              const Icon = typeIcon(t.icon);
+              return (
+                <li key={t.id}>
+                  <Link href={`/search?type=${t.id}`} className="flex min-h-[88px] flex-col items-start justify-between rounded-card border border-line bg-surface p-4 hover:border-accent hover:bg-brand-soft">
+                    <Icon className="h-6 w-6 text-accent" aria-hidden />
+                    <span className="font-bold text-ink">{t.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <PlacesRail initial={initial} />

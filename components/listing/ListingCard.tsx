@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Img } from '../ui/Img';
 import { Stars, Tag } from '../ui/bits';
 import { SaveButton } from './SaveButton';
-import { PRICING_UNIT, PROPERTY_LABEL, distanceLabel, enumLabel, formatRs } from '@/lib/format';
+import { PRICING_UNIT, PURPOSE_LABEL, distanceLabel, formatRs } from '@/lib/format';
 import type { PublicCard } from '@/lib/types';
 import { cn } from '@/lib/cn';
 
@@ -14,8 +14,8 @@ export function ListingCard({ listing: l, className, priority }: { listing: Publ
   return (
     <article className={cn('group relative', className)}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-line">
-        <Img src={l.coverImageUrl} alt={`${l.title}, ${PROPERTY_LABEL[l.propertyType]} in ${l.area}`} priority={priority} className="transition-transform duration-300 group-hover:scale-[1.03]" />
-        <span className="absolute left-3 top-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white">{PROPERTY_LABEL[l.propertyType]}</span>
+        <Img src={l.coverImageUrl} alt={`${l.title}, ${l.listingTypeName} in ${l.area}`} priority={priority} className="transition-transform duration-300 group-hover:scale-[1.03]" />
+        <span className="absolute left-3 top-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white">{l.listingTypeName}</span>
         <SaveButton id={l.id} title={l.title} className="absolute right-3 top-3" />
       </div>
       <div className="mt-3">
@@ -31,10 +31,10 @@ export function ListingCard({ listing: l, className, priority }: { listing: Publ
           {l.area}
           {l.distanceKm !== undefined && <span> &middot; {distanceLabel(l.distanceKm)}</span>}
         </p>
-        {(l.verified || l.roomType) && (
+        {(l.verified || l.purpose === 'FOR_SALE' || !l.available) && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {l.verified && <Tag tone="verified">Verified host</Tag>}
-            {l.roomType && <Tag>{enumLabel(l.roomType)}</Tag>}
+            {l.purpose === 'FOR_SALE' && <Tag>{PURPOSE_LABEL.FOR_SALE}</Tag>}
             {!l.available && <Tag tone="warn">Not available</Tag>}
           </div>
         )}

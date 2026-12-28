@@ -4,7 +4,7 @@ import { toCard, toPublicListing, toReview } from './mappers';
 import { ApiError } from '../errors';
 import { PAGE_SIZE, type SearchState } from '../search';
 import type {
-  Amenity, PageResult, PublicCard, PublicListing, PublicReview, RawListingDetail, RawListingSummary,
+  Amenity, ListingTypeInfo, PageResult, PublicCard, PublicListing, PublicReview, RawListingDetail, RawListingSummary,
 } from '../types';
 
 interface RawPage<T> {
@@ -23,7 +23,8 @@ function filterQuery(s: Partial<SearchState>) {
     latitude: s.lat,
     longitude: s.lng,
     radiusKm: hasPoint ? s.radius : undefined,
-    propertyType: s.type,
+    listingTypeId: s.type,
+    purpose: s.purpose,
     minPrice: s.min,
     maxPrice: s.max,
     verifiedOnly: s.verified ? true : undefined,
@@ -90,6 +91,15 @@ export async function getReviews(id: string): Promise<PublicReview[]> {
       300,
     );
     return (raw.content ?? []).filter((r) => !r.hidden).map(toReview);
+  } catch {
+    return [];
+  }
+}
+
+export async function getListingTypes(): Promise<ListingTypeInfo[]> {
+  try {
+    const raw = await apiGet<ListingTypeInfo[]>('/v1/listing-types', undefined, 3600);
+    return Array.isArray(raw) ? raw : [];
   } catch {
     return [];
   }

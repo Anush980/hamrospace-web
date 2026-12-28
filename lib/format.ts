@@ -1,4 +1,4 @@
-import type { PricingType, PropertyType } from './types';
+import type { ListingPurpose, PricingType } from './types';
 
 export const NBSP = '\u00A0';
 const nf = new Intl.NumberFormat('en-IN');
@@ -27,12 +27,9 @@ export const PRICING_UNIT: Record<PricingType, string> = {
   PER_YEAR: '/ year',
 };
 
-export const PROPERTY_LABEL: Record<PropertyType, string> = {
-  ROOM: 'Room',
-  FLAT: 'Flat',
-  APARTMENT: 'Apartment',
-  HOUSE: 'House',
-  SHUTTER: 'Shop',
+export const PURPOSE_LABEL: Record<ListingPurpose, string> = {
+  FOR_RENT: 'For rent',
+  FOR_SALE: 'For sale',
 };
 
 export function enumLabel(v?: string | null): string {
