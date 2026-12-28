@@ -64,3 +64,4 @@ _Last updated: landing/auth redesign and follow-up fixes in progress on branch `
 
 ## Open decision
 - Khalti web return URL: need a web return route/URL that does not break Flutter. This requires backend return-URL configuration and must be approved before changing backend.
+- Added GitHub Actions CI workflow (install, typecheck, lint, test, build) for push to master and pull requests.
