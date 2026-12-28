@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn';
 
 export function Gallery({ images, title }: { images: PublicImage[]; title: string }) {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
   const [idx, setIdx] = useState(0);
 
   const show = (i: number) => {
@@ -27,29 +28,47 @@ export function Gallery({ images, title }: { images: PublicImage[]; title: strin
   }, [open, images.length]);
 
   if (!images.length) {
-    return <div className="aspect-[16/9] w-full overflow-hidden rounded-card bg-line"><Img src={null} alt={`No photos yet for ${title}`} /></div>;
+    return <div className="aspect-[4/3] w-full overflow-hidden rounded-card bg-line"><Img src={null} alt={`No photos yet for ${title}`} /></div>;
   }
 
-  const side = images.slice(1, 5);
+  const current = images[Math.min(active, images.length - 1)];
+  const thumbs = images.slice(0, 8);
+
   return (
     <>
-      <div className={cn('relative grid gap-2 overflow-hidden rounded-card', side.length ? 'md:grid-cols-[2fr_1fr_1fr] md:grid-rows-2' : '')}>
-        <button type="button" onClick={() => show(0)} aria-label="Open photo 1" className={cn('relative aspect-[16/9] overflow-hidden bg-line md:aspect-auto md:min-h-[360px]', side.length ? 'md:row-span-2' : '')}>
-          <Img src={images[0].url} alt={images[0].alt} priority />
-        </button>
-        {side.map((im, i) => (
-          <button key={im.url + i} type="button" onClick={() => show(i + 1)} aria-label={`Open photo ${i + 2}`} className="hidden overflow-hidden bg-line md:block">
-            <Img src={im.url} alt={im.alt} />
+      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+        <div className="relative">
+          <button type="button" onClick={() => show(active)} aria-label={`Open photo ${active + 1}`} className="relative block aspect-[4/3] w-full overflow-hidden bg-line">
+            <Img src={current.url} alt={current.alt} priority />
           </button>
-        ))}
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={() => show(active)}
+              className="absolute bottom-3 right-3 flex min-h-[44px] items-center gap-2 rounded-btn border border-ink bg-surface/95 px-3.5 text-sm font-bold text-ink shadow-card backdrop-blur hover:bg-subtle"
+            >
+              <LayoutGrid className="h-4 w-4" aria-hidden /> All photos ({images.length})
+            </button>
+          )}
+        </div>
         {images.length > 1 && (
-          <button
-            type="button"
-            onClick={() => show(0)}
-            className="absolute bottom-3 right-3 flex min-h-[44px] items-center gap-2 rounded-btn border border-ink bg-surface px-4 text-sm font-bold text-ink shadow-card hover:bg-subtle"
-          >
-            <LayoutGrid className="h-4 w-4" aria-hidden /> Show all photos ({images.length})
-          </button>
+          <div className="flex gap-2 overflow-x-auto border-t border-line p-2">
+            {thumbs.map((im, i) => (
+              <button
+                key={im.url + i}
+                type="button"
+                onClick={() => setActive(i)}
+                aria-label={`Show photo ${i + 1}`}
+                aria-current={i === active}
+                className={cn(
+                  'relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition',
+                  i === active ? 'border-brand' : 'border-transparent opacity-75 hover:opacity-100',
+                )}
+              >
+                <Img src={im.url} alt="" />
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
