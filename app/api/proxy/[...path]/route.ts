@@ -15,6 +15,11 @@ const ALLOWED: RegExp[] = [
   /^v1\/bookmarks\/ids$/,
   /^v1\/bookmarks\/[0-9a-fA-F-]{36}$/,
   /^v1\/auth\/change-password$/,
+  // Listing Q&A: asking, the author's edit/delete and the host's reply.
+  /^v1\/listings\/[0-9a-fA-F-]{36}\/(questions|questions\/)$/,
+  /^v1\/questions\/[0-9a-fA-F-]{36}(\/reply)?$/,
+  // Admin moderation view.
+  /^v1\/admin\/questions(\/[0-9a-fA-F-]{36}(\/reply)?)?$/,
 ];
 
 const UNLOCKED = new Set(['PAID', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED']);

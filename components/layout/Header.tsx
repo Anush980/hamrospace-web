@@ -6,6 +6,7 @@ import { Menu, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
+import { NotificationBell } from './NotificationBell';
 import { ButtonLink, buttonClasses } from '../ui/Button';
 import { useSession } from '../providers/SessionProvider';
 import { cn } from '@/lib/cn';
@@ -46,7 +47,10 @@ export function Header() {
             List your place
           </ButtonLink>
           {user ? (
-            <UserMenu />
+            <>
+              <NotificationBell />
+              <UserMenu />
+            </>
           ) : (
             !loading && (
               <div className="hidden items-center gap-1.5 sm:flex">

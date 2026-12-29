@@ -80,7 +80,7 @@ export function toPublicListing(d: RawListingDetail): PublicListing {
     houseRules: d.houseRules ?? [],
     images,
     amenities: (d.amenities ?? []).filter((a) => a.active !== false),
-    host: { name: d.host?.fullName || 'Host', photoUrl: resolveImage(d.host?.profileImageUrl) },
+    host: { name: d.host?.fullName || 'Host', photoUrl: resolveImage(d.host?.profileImageUrl), id: d.host?.userId ?? null },
     approx,
   };
 }
