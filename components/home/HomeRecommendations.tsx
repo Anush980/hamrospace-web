@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { LocateFixed, MapPin } from 'lucide-react';
 import { ListingCard } from '../listing/ListingCard';
 import type { PublicCard } from '@/lib/types';
+import { DEFAULT_CENTRE } from '@/lib/search';
 
 export function HomeRecommendations({
   initial,
@@ -17,39 +18,45 @@ export function HomeRecommendations({
   const [status, setStatus] = useState<string | null>(null);
   const [usedLocation, setUsedLocation] = useState(false);
 
+  async function loadNearby(latitude: number, longitude: number, usedGps: boolean) {
+    try {
+      const res = await fetch(
+        `/api/public/recommendations?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}&radiusKm=25`,
+      );
+      if (!res.ok) throw new Error('unavailable');
+      const data = (await res.json()) as { items?: PublicCard[] };
+      if (Array.isArray(data.items) && data.items.length > 0) {
+        setItems(data.items);
+        setUsedLocation(usedGps);
+        setStatus(usedGps ? 'Showing places nearest to you first.' : 'Location unavailable — showing places near Kathmandu.');
+      } else {
+        setStatus(usedGps
+          ? 'No places within 25 km yet. Showing our best matches instead.'
+          : 'No places within 25 km of Kathmandu yet. Showing our best matches instead.');
+      }
+    } catch {
+      setStatus('Couldn’t load nearby places. Showing our best matches instead.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function applyKathmanduFallback() {
+    setUsedLocation(false);
+    setStatus('Location unavailable — showing places near Kathmandu.');
+    void loadNearby(DEFAULT_CENTRE.lat, DEFAULT_CENTRE.lng, false);
+  }
+
   function askLocation() {
     if (!('geolocation' in navigator)) {
-      setStatus('Your browser doesn’t share location. Showing our best matches instead.');
+      applyKathmanduFallback();
       return;
     }
     setLoading(true);
     setStatus(null);
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const { latitude, longitude } = pos.coords;
-          const res = await fetch(
-            `/api/public/recommendations?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}&radiusKm=25`,
-          );
-          if (!res.ok) throw new Error('unavailable');
-          const data = (await res.json()) as { items?: PublicCard[] };
-          if (Array.isArray(data.items) && data.items.length > 0) {
-            setItems(data.items);
-            setUsedLocation(true);
-            setStatus('Showing places nearest to you first.');
-          } else {
-            setStatus('No places within 25 km yet. Showing our best matches instead.');
-          }
-        } catch {
-          setStatus('Couldn’t load nearby places. Showing our best matches instead.');
-        } finally {
-          setLoading(false);
-        }
-      },
-      () => {
-        setLoading(false);
-        setStatus('No problem — we’ll keep showing our best matches. You can still search by area.');
-      },
+      (pos) => void loadNearby(pos.coords.latitude, pos.coords.longitude, true),
+      () => applyKathmanduFallback(),
       { timeout: 10000, maximumAge: 300000 },
     );
   }

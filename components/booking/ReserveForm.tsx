@@ -11,6 +11,7 @@ import { useSession } from '../providers/SessionProvider';
 import { api } from '@/lib/client/api';
 import { ApiError, friendlyMessage } from '@/lib/errors';
 import { PRICING_UNIT, formatDate, formatRs } from '@/lib/format';
+import { bookingMinDate, toBookingMoveInInstant } from '@/lib/bookingDate';
 import type { ListingPurpose, PricingType } from '@/lib/types';
 
 interface ReserveListing {
@@ -30,14 +31,6 @@ interface ReserveListing {
   available: boolean;
 }
 
-function minDate(availableFrom?: string) {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  const t = d.toISOString().slice(0, 10);
-  const f = availableFrom?.slice(0, 10);
-  return f && f > t ? f : t;
-}
-
 const HOW = [
   'Send your request. Nothing is charged yet.',
   'The host reviews it and accepts or declines.',
@@ -48,8 +41,8 @@ const HOW = [
 export function ReserveForm({ listing: l, initial }: { listing: ReserveListing; initial: { moveIn?: string; guests: number; nights: number } }) {
   const router = useRouter();
   const { user } = useSession();
-  const min = useMemo(() => minDate(l.availableFrom), [l.availableFrom]);
-  const perNight = l.pricingType === 'PER_NIGHT';
+  const min = useMemo(() => bookingMinDate(l.availableFrom), [l.availableFrom]);
+  const perNight = l.pricingType === 'PER_NIGHT' || l.pricingType === 'PER_DAY';
   const guestMax = l.maxGuests && l.maxGuests > 0 ? l.maxGuests : 10;
 
   const [step, setStep] = useState<1 | 2>(1);
@@ -82,7 +75,7 @@ export function ReserveForm({ listing: l, initial }: { listing: ReserveListing; 
         method: 'POST',
         body: {
           listingId: l.id,
-          moveInDate: `${moveIn}T00:00:00`,
+          moveInDate: toBookingMoveInInstant(moveIn),
           numberOfGuests: guests,
           notes: notes.trim() || undefined,
           ...(perNight ? { numberOfNights: nights } : {}),
