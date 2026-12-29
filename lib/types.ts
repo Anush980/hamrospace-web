@@ -35,11 +35,8 @@ export interface RawListingSummary {
   id: string;
   title: string;
   slug?: string;
-  tagline?: string;
   rent: number;
   pricingType: PricingType;
-  bookingMode?: 'DIRECT' | 'REQUEST';
-  address?: string;
   area?: string;
   purpose?: ListingPurpose;
   listingType?: Partial<ListingTypeInfo> | null;
@@ -49,7 +46,6 @@ export interface RawListingSummary {
   averageRating?: number;
   reviewCount?: number;
   coverImageUrl?: string;
-  active?: boolean;
   negotiable?: boolean;
 }
 
@@ -62,6 +58,10 @@ export interface RawListingImage {
 }
 
 export interface RawListingDetail extends RawListingSummary {
+  tagline?: string;
+  address?: string;
+  bookingMode?: 'DIRECT' | 'REQUEST';
+  active?: boolean;
   description?: string;
   deposit?: number;
   latitude?: number;
