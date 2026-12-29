@@ -92,7 +92,7 @@ export function PlaceInput({
     onSelect(l);
   }
 
-  function useGpsFallback(message: string) {
+  function applyGpsFallback(message: string) {
     setGpsError(message);
     choose(DEFAULT_CENTRE);
   }
@@ -100,7 +100,7 @@ export function PlaceInput({
   function useGps() {
     setGpsError(null);
     if (!navigator.geolocation) {
-      return useGpsFallback('Your browser can’t share your location. Using Kathmandu by default.');
+      return applyGpsFallback('Your browser can’t share your location. Using Kathmandu by default.');
     }
     setBusy(true);
     navigator.geolocation.getCurrentPosition(
@@ -117,7 +117,7 @@ export function PlaceInput({
       },
       () => {
         setBusy(false);
-        useGpsFallback('We couldn’t get your location. Using Kathmandu by default.');
+        applyGpsFallback('We couldn’t get your location. Using Kathmandu by default.');
       },
       { enableHighAccuracy: false, timeout: 10000 },
     );

@@ -41,7 +41,7 @@ export function HomeRecommendations({
     }
   }
 
-  function useKathmanduFallback() {
+  function applyKathmanduFallback() {
     setUsedLocation(false);
     setStatus('Location unavailable — showing places near Kathmandu.');
     void loadNearby(DEFAULT_CENTRE.lat, DEFAULT_CENTRE.lng, false);
@@ -49,14 +49,14 @@ export function HomeRecommendations({
 
   function askLocation() {
     if (!('geolocation' in navigator)) {
-      useKathmanduFallback();
+      applyKathmanduFallback();
       return;
     }
     setLoading(true);
     setStatus(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => void loadNearby(pos.coords.latitude, pos.coords.longitude, true),
-      () => useKathmanduFallback(),
+      () => applyKathmanduFallback(),
       { timeout: 10000, maximumAge: 300000 },
     );
   }
