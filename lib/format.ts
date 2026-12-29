@@ -21,6 +21,7 @@ function trim(x: number) {
 
 export const PRICING_UNIT: Record<PricingType, string> = {
   PER_NIGHT: '/ night',
+  PER_DAY: '/ day',
   PER_WEEK: '/ week',
   PER_MONTH: '/ month',
   PER_HALF_YEAR: '/ 6 months',

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import { LocateFixed, MapPin, Search } from 'lucide-react';
-import { QUICK_PLACES, type StoredLocation } from '@/lib/search';
+import { DEFAULT_CENTRE, QUICK_PLACES, type StoredLocation } from '@/lib/search';
 import { cn } from '@/lib/cn';
 
 interface PhotonFeature {
@@ -92,9 +92,16 @@ export function PlaceInput({
     onSelect(l);
   }
 
+  function applyGpsFallback(message: string) {
+    setGpsError(message);
+    choose(DEFAULT_CENTRE);
+  }
+
   function useGps() {
     setGpsError(null);
-    if (!navigator.geolocation) return setGpsError('Your browser can’t share your location. Type a place instead.');
+    if (!navigator.geolocation) {
+      return applyGpsFallback('Your browser can’t share your location. Using Kathmandu by default.');
+    }
     setBusy(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -110,7 +117,7 @@ export function PlaceInput({
       },
       () => {
         setBusy(false);
-        setGpsError('We couldn’t get your location. Allow location access, or type a place instead.');
+        applyGpsFallback('We couldn’t get your location. Using Kathmandu by default.');
       },
       { enableHighAccuracy: false, timeout: 10000 },
     );

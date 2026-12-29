@@ -6,18 +6,8 @@ import { CalendarDays, Lock, X } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Notice } from '../ui/bits';
 import { PRICING_UNIT, formatRs } from '@/lib/format';
+import { bookingMinDate } from '@/lib/bookingDate';
 import type { PricingType } from '@/lib/types';
-
-function tomorrowISO(from?: string) {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  const t = d.toISOString().slice(0, 10);
-  if (from) {
-    const f = from.slice(0, 10);
-    if (f > t) return f;
-  }
-  return t;
-}
 
 export function BookingCard({
   id, rent, deposit, pricingType, available, maxGuests, availableFrom,
@@ -31,7 +21,7 @@ export function BookingCard({
   availableFrom?: string;
 }) {
   const router = useRouter();
-  const min = useMemo(() => tomorrowISO(availableFrom), [availableFrom]);
+  const min = useMemo(() => bookingMinDate(availableFrom), [availableFrom]);
   const [date, setDate] = useState('');
   const [guests, setGuests] = useState(1);
   const [nights, setNights] = useState(1);
@@ -39,7 +29,7 @@ export function BookingCard({
   const [mounted, setMounted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dateRef = useRef<HTMLInputElement>(null);
-  const perNight = pricingType === 'PER_NIGHT';
+  const perNight = pricingType === 'PER_NIGHT' || pricingType === 'PER_DAY';
   const guestMax = maxGuests && maxGuests > 0 ? maxGuests : 10;
 
   useEffect(() => setMounted(true), []);
