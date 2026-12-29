@@ -9,6 +9,7 @@ import { BookingCard } from '@/components/listing/BookingCard';
 import { ApproxMapLazy } from '@/components/listing/ApproxMapLazy';
 import { AmenityIcon } from '@/components/listing/AmenityIcon';
 import { ReviewList } from '@/components/listing/ReviewList';
+import { QaSection } from '@/components/listing/QaSection';
 import { SaveButton } from '@/components/listing/SaveButton';
 import { ListingCard } from '@/components/listing/ListingCard';
 import { Avatar, Notice, Stars, Tag } from '@/components/ui/bits';
@@ -211,6 +212,8 @@ export default async function ListingPage({ params }: P) {
                 )}
               </section>
             )}
+
+            <QaSection listingId={l.id} hostId={l.host.id} />
 
             <section aria-labelledby="where-h">
               <h2 id="where-h" className="text-[22px] font-bold">Where you’ll be</h2>

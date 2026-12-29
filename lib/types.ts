@@ -119,7 +119,7 @@ export interface PublicListing extends PublicCard {
   houseRules: string[];
   images: PublicImage[];
   amenities: Amenity[];
-  host: { name: string; photoUrl: string | null };
+  host: { name: string; photoUrl: string | null; id?: string | null };
   /** Already-fuzzed centre. Null when the listing has no usable location. */
   approx: { lat: number; lng: number; radius: number } | null;
 }
@@ -131,6 +131,28 @@ export interface PublicReview {
   comment?: string;
   imageUrls: string[];
   createdAt?: string;
+}
+
+export type QuestionStatus = 'OPEN' | 'ANSWERED' | 'DELETED';
+
+/** Public listing Q&A entry. Mirrors the backend QuestionResponse. */
+export interface ListingQuestion {
+  id: string;
+  listingId: string;
+  listingTitle?: string | null;
+  authorId?: string | null;
+  authorName?: string | null;
+  questionText: string;
+  replyText?: string | null;
+  repliedBy?: string | null;
+  repliedByName?: string | null;
+  repliedAt?: string | null;
+  answered: boolean;
+  status: QuestionStatus;
+  deletedBy?: string | null;
+  deletedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
 }
 
 export interface SessionUser {
