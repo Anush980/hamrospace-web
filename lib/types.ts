@@ -16,7 +16,7 @@ export interface ResolvedSpecification {
   unit?: string;
   highlight?: boolean;
 }
-export type PricingType = 'PER_NIGHT' | 'PER_WEEK' | 'PER_MONTH' | 'PER_HALF_YEAR' | 'PER_YEAR';
+export type PricingType = 'PER_NIGHT' | 'PER_DAY' | 'PER_WEEK' | 'PER_MONTH' | 'PER_HALF_YEAR' | 'PER_YEAR';
 export type BookingStatus =
   | 'REQUESTED' | 'ACCEPTED' | 'PAID' | 'PENDING' | 'CONFIRMED'
   | 'CHECKED_IN' | 'COMPLETED' | 'REJECTED' | 'EXPIRED' | 'CANCELLED' | 'NO_SHOW';
