@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, getJson } from './api';
 import type { ListingQuestion, PageResult } from '../types';
 
 export interface QuestionPage {
@@ -24,10 +24,11 @@ export function questionError(text: string): string | null {
 }
 
 export const questionsApi = {
+  // Public: guests read Q&A without signing in, so this uses the public route.
   list: (listingId: string, page = 0, size = 5) =>
-    api<QuestionPage>(`/v1/listings/${encodeURIComponent(listingId)}/questions`, {
-      query: { pageNumber: page, pageSize: size },
-    }),
+    getJson<QuestionPage>(
+      `/api/public/listings/${encodeURIComponent(listingId)}/questions?pageNumber=${page}&pageSize=${size}`,
+    ),
 
   ask: (listingId: string, questionText: string) =>
     api<ListingQuestion>(`/v1/listings/${encodeURIComponent(listingId)}/questions`, {
